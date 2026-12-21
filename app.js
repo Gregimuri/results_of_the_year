@@ -11,6 +11,7 @@ const ROSTER_LIST = [
   "Колосок Анастасия"
 ];
 const ROSTER = new Set(ROSTER_LIST);
+const MONTHS = ["", "январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
 
 const SHEETS = {
   weekly: "Сводный отчет",
@@ -117,32 +118,72 @@ const snapshot = {
       "Плюснина Дарья": 61, "Колосок Анастасия": 6
     }
   },
+  pointMonths: { 1: 225, 2: 418, 3: 280, 4: 107, 5: 213, 6: 396, 7: 375, 8: 233, 9: 364, 10: 346, 11: 485, 12: 276 },
+  decemberPeople: {
+    "Носонович Михаил": 34, "Пузикова Ева": 32, "Казак Светлана": 32, "Муха Екатерина": 27,
+    "Большанина Людмила": 26, "Ивашнева Анастасия": 23, "Брилиантов Антон": 19, "Быкова Анастасия": 15,
+    "Коноверова Алиса": 13, "Оруджев Никита": 10, "Майшева София": 9, "Дмитриенко Дарья": 7,
+    "Шульняев Артур": 7, "Лыкова Татьяна": 7, "Романов Владислав": 5, "Колосок Анастасия": 5,
+    "Крючкова Полина": 2, "Федорцова Карина": 1
+  },
+  serviceSeptemberPeople: {
+    "Гончарова Диана": 242, "Муха Екатерина": 107, "Заворотных Мария": 99, "Майшева София": 84,
+    "Казак Светлана": 41, "Пузикова Ева": 36, "Большанина Людмила": 31, "Носонович Михаил": 28,
+    "Оруджев Никита": 26, "Романов Владислав": 19, "Ивашнева Анастасия": 4
+  },
+  lentaGmPeople: {
+    "Майшева София": 22, "Носонович Михаил": 15, "Муха Екатерина": 12, "Оруджев Никита": 11,
+    "Казак Светлана": 10, "Большанина Людмила": 7, "Шульняев Артур": 6, "Романов Владислав": 3,
+    "Крючкова Полина": 3, "Ивашнева Анастасия": 2, "Заворотных Мария": 1, "Гончарова Диана": 1,
+    "Пузикова Ева": 1, "Дмитриенко Дарья": 1
+  },
+  pointRegions: {
+    "пермский край": { "Оруджев Никита": 116, "Заворотных Мария": 41, "Пузикова Ева": 2 },
+    "нижегородская область": { "Заворотных Мария": 64, "Быкова Анастасия": 5 },
+    "татарстан": { "Романов Владислав": 32, "Майшева София": 19, "Брилиантов Антон": 10 },
+    "башкортостан": { "Коноверова Алиса": 28, "Романов Владислав": 22, "Носонович Михаил": 3, "Ивашнева Анастасия": 2 },
+    "астраханская область": { "Брилиантов Антон": 7 }
+  },
+  sheetRegions: {
+    "lenta:кемеровская область": { "Шульняев Артур": 12, "Муха Екатерина": 2 },
+    "apteka:волгоградская область": { "Дмитриенко Дарья": 6, "Носонович Михаил": 1 },
+    "extra:ставропольский край": { "Быкова Анастасия": 9, "Муха Екатерина": 3 }
+  },
+  serviceRegions: {
+    "санкт-петербург": {
+      "Федорцова Карина": 222, "Казак Светлана": 212, "Майшева София": 38, "Гончарова Диана": 24,
+      "Брилиантов Антон": 6, "Плюснина Дарья": 4, "Большанина Людмила": 1
+    },
+    "новосибирская область": {
+      "Плюснина Дарья": 41, "Казак Светлана": 24, "Майшева София": 3, "Пузикова Ева": 2, "Оруджев Никита": 1
+    }
+  },
   calls: {
     successful: 15516,
     incoming: 7098,
     outgoing: 8418,
     tasksDone: 11820,
     people: {
-      "Майшева София": { calls: 1498, tasks: 1815 },
-      "Заворотных Мария": { calls: 1733, tasks: 1118 },
-      "Ивашнева Анастасия": { calls: 1318, tasks: 789 },
-      "Большанина Людмила": { calls: 2842, tasks: 651 },
-      "Муха Екатерина": { calls: 1435, tasks: 1138 },
-      "Оруджев Никита": { calls: 1280, tasks: 827 },
-      "Носонович Михаил": { calls: 522, tasks: 781 },
-      "Казак Светлана": { calls: 3007, tasks: 1046 },
-      "Романов Владислав": { calls: 481, tasks: 569 },
-      "Гончарова Диана": { calls: 275, tasks: 1299 },
-      "Пузикова Ева": { calls: 0, tasks: 462 },
-      "Шульняев Артур": { calls: 270, tasks: 182 },
-      "Быкова Анастасия": { calls: 0, tasks: 166 },
-      "Коноверова Алиса": { calls: 738, tasks: 122 },
-      "Дмитриенко Дарья": { calls: 0, tasks: 97 },
-      "Федорцова Карина": { calls: 0, tasks: 480 },
-      "Лыкова Татьяна": { calls: 4, tasks: 69 },
-      "Брилиантов Антон": { calls: 113, tasks: 83 },
-      "Крючкова Полина": { calls: 0, tasks: 32 },
-      "Плюснина Дарья": { calls: 0, tasks: 94 }
+      "Майшева София": { calls: 1498, incoming: 865, outgoing: 633, tasks: 1815 },
+      "Заворотных Мария": { calls: 1733, incoming: 831, outgoing: 902, tasks: 1118 },
+      "Ивашнева Анастасия": { calls: 1318, incoming: 648, outgoing: 670, tasks: 789 },
+      "Большанина Людмила": { calls: 2842, incoming: 1059, outgoing: 1783, tasks: 651 },
+      "Муха Екатерина": { calls: 1435, incoming: 621, outgoing: 814, tasks: 1138 },
+      "Оруджев Никита": { calls: 1280, incoming: 659, outgoing: 621, tasks: 827 },
+      "Носонович Михаил": { calls: 522, incoming: 311, outgoing: 211, tasks: 781 },
+      "Казак Светлана": { calls: 3007, incoming: 1300, outgoing: 1707, tasks: 1046 },
+      "Романов Владислав": { calls: 481, incoming: 252, outgoing: 229, tasks: 569 },
+      "Гончарова Диана": { calls: 275, incoming: 178, outgoing: 97, tasks: 1299 },
+      "Пузикова Ева": { calls: 0, incoming: 0, outgoing: 0, tasks: 462 },
+      "Шульняев Артур": { calls: 270, incoming: 82, outgoing: 188, tasks: 182 },
+      "Быкова Анастасия": { calls: 0, incoming: 0, outgoing: 0, tasks: 166 },
+      "Коноверова Алиса": { calls: 738, incoming: 225, outgoing: 513, tasks: 122 },
+      "Дмитриенко Дарья": { calls: 0, incoming: 0, outgoing: 0, tasks: 97 },
+      "Федорцова Карина": { calls: 0, incoming: 0, outgoing: 0, tasks: 480 },
+      "Лыкова Татьяна": { calls: 4, incoming: 2, outgoing: 2, tasks: 69 },
+      "Брилиантов Антон": { calls: 113, incoming: 65, outgoing: 48, tasks: 83 },
+      "Крючкова Полина": { calls: 0, incoming: 0, outgoing: 0, tasks: 32 },
+      "Плюснина Дарья": { calls: 0, incoming: 0, outgoing: 0, tasks: 94 }
     }
   }
 };
@@ -189,6 +230,114 @@ function rosterPeople(people, format) {
     .map((name) => [name, format(people[name])]);
 }
 
+function sumPeople(maps) {
+  const out = {};
+  maps.forEach((people) => {
+    Object.keys(people || {}).forEach((name) => {
+      if (!ROSTER.has(name)) return;
+      out[name] = (out[name] || 0) + people[name];
+    });
+  });
+  return out;
+}
+
+function leaders(people, pickValue) {
+  let best = 0;
+  ROSTER_LIST.forEach((name) => {
+    const value = pickValue(people[name]);
+    if (value > best) best = value;
+  });
+  const names = ROSTER_LIST
+    .filter((name) => best > 0 && pickValue(people[name]) === best)
+    .sort((a, b) => a.localeCompare(b, "ru"));
+  return { value: best, names };
+}
+
+function joinNames(names) {
+  if (names.length <= 1) return names[0] || "";
+  return `${names.slice(0, -1).join(", ")} и ${names[names.length - 1]}`;
+}
+
+function awardSlide(tone, title, result, format, praise) {
+  const names = joinNames(result.names);
+  const figure = format(result.value);
+  return {
+    tone,
+    award: true,
+    kicker: "Новогодняя номинация",
+    title,
+    hero: result.value,
+    lead: names,
+    people: result.names.map((name) => [name, figure]),
+    note: result.names.length > 1
+      ? `${praise} Цифра совпала, поэтому в этой номинации все, у кого она одинаковая.`
+      : praise
+  };
+}
+
+function nominationSlides(data) {
+  const pointTotals = sumPeople([
+    data.magnet.people, data.apteka.people, data.lenta.people, data.metro.people, data.ramen.people,
+    data.fasol.people, data.facade.people, data.shelf.people, data.extra.people
+  ]);
+  const months = data.pointMonths || {};
+  let bestMonthValue = 0;
+  Object.keys(months).forEach((month) => {
+    const value = months[month];
+    if (value > bestMonthValue) bestMonthValue = value;
+  });
+  const monthNames = Object.keys(months)
+    .filter((month) => months[month] === bestMonthValue && bestMonthValue > 0)
+    .map((month) => MONTHS[Number(month)]);
+  const pointRegions = data.pointRegions || {};
+  const sheetRegions = data.sheetRegions || {};
+  const serviceRegions = data.serviceRegions || {};
+  return [
+    {
+      tone: "gold",
+      kicker: "Праздничный блок",
+      title: "Именные огоньки",
+      hero: null,
+      lead: "Дальше зажигаем номинации. В каждой — человек и его собственная цифра. Общего зачёта нет, сравнивать никого не будем: просто скажем спасибо за закрытую работу.",
+      note: "Если цифра совпала, на карточке будут все, у кого она одинаковая."
+    },
+    awardSlide("gold", "Самый большой урожай точек", leaders(pointTotals, (value) => value || 0), points, "Закрытые точки без сервиса, старт и приёмка в 2026 году. Спасибо за этот урожай."),
+    awardSlide("berry", "Сервисный огонёк года", leaders(data.service.people, (value) => value || 0), requests, "Больше всего решённых сервисных заявок сверки с Магнитом, с датой закрытия в 2026. Спасибо, что доводили выезды до решения."),
+    {
+      tone: "pine",
+      award: true,
+      kicker: "Новогодняя номинация",
+      title: "Самый продуктивный месяц",
+      hero: bestMonthValue,
+      lead: monthNames.join(" и "),
+      nums: [[bestMonthValue, "закрытых точек"]],
+      note: "Это месяц, в котором отдел закрыл больше всего точек. Считаются старт и приёмка в 2026 году, по месяцу приёмки. Сервис сюда не входит."
+    },
+    awardSlide("ice", "Самый звонкий голос года", leaders(data.calls.people, (item) => (item && item.calls) || 0), callsWord, "Больше всего успешных звонков за месяцы 2026 года. Спасибо, что держали связь."),
+    awardSlide("gold", "Огни Магнита", leaders(data.magnet.people, (value) => value || 0), points, "Больше всего сданных точек Магнита со стартом и приёмкой в 2026. Спасибо за эти открытия."),
+    awardSlide("pine", "Аптечная гирлянда", leaders(data.apteka.people, (value) => value || 0), pharmacies, "Больше всего сданных аптек Магнита со стартом и приёмкой в 2026. Спасибо за эту заботливую работу."),
+    awardSlide("berry", "Тёплые точки Фасоли", leaders(data.fasol.people, (value) => value || 0), points, "Больше всего принятых точек Фасоли со стартом и приёмкой в 2026. Спасибо за этот результат."),
+    awardSlide("ice", "Фасадный блеск", leaders(data.facade.people, (value) => value || 0), points, "Больше всего принятых фасадов с монтажом и приёмкой в 2026. Спасибо, фасады засияли."),
+    awardSlide("gold", "Полки в огоньках", leaders(data.shelf.people, (value) => value || 0), points, "Больше всего принятых шелфбаннеров в 2026. Спасибо за зал, который собрали до приёмки."),
+    awardSlide("pine", "Касса, которая зажглась", leaders(data.extra.people, (value) => value || 0), points, "Больше всего принятых точек ДО ДП ПЧ в 2026. Спасибо за закрытые кассовые точки."),
+    awardSlide("berry", "Гипермаркеты Ленты", leaders(data.lentaGmPeople || {}, (value) => value || 0), points, "Больше всего точек Ленты формата ГМ со стартом и приёмкой в 2026. Спасибо за эти большие открытия."),
+    awardSlide("ice", "Исходящий праздничный звонок", leaders(data.calls.people, (item) => (item && item.outgoing) || 0), callsWord, "Больше всего успешных исходящих звонков за 2026 год. Спасибо, что сами выходили на связь."),
+    awardSlide("gold", "Задачи, доведённые до конца", leaders(data.calls.people, (item) => (item && item.tasks) || 0), tasksWord, "Больше всего выполненных задач во второй таблице за 2026 год. Это не фотоотчёты первой таблицы. Спасибо за доведённые дела."),
+    awardSlide("pine", "Декабрьский финиш", leaders(data.decemberPeople || {}, (value) => value || 0), points, "Больше всего точек с приёмкой в декабре 2026, при старте тоже в 2026. Спасибо за тёплый финиш года."),
+    awardSlide("berry", "Сентябрьский сервис", leaders(data.serviceSeptemberPeople || {}, (value) => value || 0), requests, "Больше всего решённых сервисных заявок с датой закрытия в сентябре 2026. Спасибо за этот месяц выездов."),
+    awardSlide("ice", "Пермский край в точках", leaders(pointRegions["пермский край"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Пермском крае, без сервиса. Спасибо за этот край."),
+    awardSlide("gold", "Нижегородские точки", leaders(pointRegions["нижегородская область"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Нижегородской области, без сервиса. Спасибо за эти открытия."),
+    awardSlide("pine", "Точки Татарстана", leaders(pointRegions["татарстан"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Татарстане, без сервиса. Спасибо за эту работу."),
+    awardSlide("berry", "Точки Башкортостана", leaders(pointRegions["башкортостан"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Башкортостане, без сервиса. Спасибо за эти точки."),
+    awardSlide("ice", "Лента в Кемерово", leaders(sheetRegions["lenta:кемеровская область"] || {}, (value) => value || 0), points, "Больше всего точек Ленты 2026 года в Кемеровской области. Спасибо за эти открытия."),
+    awardSlide("gold", "Волгоградские аптеки", leaders(sheetRegions["apteka:волгоградская область"] || {}, (value) => value || 0), pharmacies, "Больше всего сданных аптек 2026 года в Волгоградской области. Спасибо за эту аптечную работу."),
+    awardSlide("pine", "Ставропольские кассы", leaders(sheetRegions["extra:ставропольский край"] || {}, (value) => value || 0), points, "Больше всего принятых точек ДО ДП ПЧ 2026 года в Ставропольском крае. Спасибо за эти кассы."),
+    awardSlide("berry", "Астраханские точки", leaders(pointRegions["астраханская область"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Астраханской области, без сервиса. Спасибо за эти точки."),
+    awardSlide("ice", "Сервис Петербурга", leaders(serviceRegions["санкт-петербург"] || {}, (value) => value || 0), requests, "Больше всего решённых сервисных заявок 2026 года в Санкт-Петербурге. Спасибо за этот городской сервис."),
+    awardSlide("gold", "Сервис Новосибирска", leaders(serviceRegions["новосибирская область"] || {}, (value) => value || 0), requests, "Больше всего решённых сервисных заявок 2026 года в Новосибирской области. Спасибо за эти решения.")
+  ];
+}
+
 function personalCards(data) {
   return ROSTER_LIST.slice().sort((a, b) => a.localeCompare(b, "ru")).map((name) => {
     const bits = [];
@@ -208,12 +357,22 @@ function personalCards(data) {
     const call = data.calls.people[name];
     if (call && call.calls) bits.push(callsWord(call.calls));
     if (call && call.tasks) bits.push(tasksWord(call.tasks));
-    return [name, bits.join(" · ") || "своих закрытых цифр в этом срезе нет"];
+    return [name, bits.join(" · ") || "в этом срезе своих закрытых цифр пока нет — спасибо, что вы в команде"];
   });
 }
 
 function buildSlides(data) {
-  data = { ...data, calls: data.calls || snapshot.calls };
+  data = {
+    ...data,
+    calls: data.calls || snapshot.calls,
+    pointMonths: data.pointMonths || snapshot.pointMonths,
+    decemberPeople: data.decemberPeople || snapshot.decemberPeople,
+    serviceSeptemberPeople: data.serviceSeptemberPeople || snapshot.serviceSeptemberPeople,
+    lentaGmPeople: data.lentaGmPeople || snapshot.lentaGmPeople,
+    pointRegions: data.pointRegions || snapshot.pointRegions,
+    sheetRegions: data.sheetRegions || snapshot.sheetRegions,
+    serviceRegions: data.serviceRegions || snapshot.serviceRegions
+  };
   const w = data.weekly;
   const weekTail = `Неделя 52: факт ${fmt(w.week52)}. Неделя 53: факт ${fmt(w.week53)}.`;
   return [
@@ -222,15 +381,15 @@ function buildSlides(data) {
       kicker: "НПК ЭДТЕХ СОЛЮШНС · проектный отдел",
       title: "Итоги года 2026",
       hero: null,
-      lead: "Ёлка уже горит, а мы открываем год по одной карточке. Здесь только календарный 2026 и свои закрытые результаты.",
-      note: "Дальше — цифры отдела и имена менеджеров текущего списка."
+      lead: "Ёлка уже горит, гирлянда ждёт. Давайте спокойно и по-доброму откроем год: только календарный 2026 и свои закрытые результаты.",
+      note: "Дальше — цифры отдела, именные номинации и свои результаты каждого менеджера текущего списка."
     },
     {
       tone: "pine",
       kicker: "Недельный свод",
       title: "Год в цифрах",
       hero: w.fact,
-      lead: `За 2026 год в недельном своде запланировали ${fmt(w.plan)} выхода и сделали ${fmt(w.fact)}. Принято ${fmt(w.accepted)} фотоотчётов.`,
+      lead: `Какой год получился. В недельном своде запланировали ${fmt(w.plan)} выхода и сделали ${fmt(w.fact)}. Принято ${fmt(w.accepted)} фотоотчётов. Спасибо всей команде за эти выходы.`,
       nums: [
         [w.plan, "план выходов"],
         [w.fact, "фактические выходы"],
@@ -241,9 +400,9 @@ function buildSlides(data) {
     {
       tone: "berry",
       kicker: "Недельный свод",
-      title: weekLabel(w.peakWeek),
+      title: "Самая яркая неделя",
       hero: w.peakFact,
-      lead: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов.`,
+      lead: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов. Вот это был ритм.`,
       nums: [[w.peakFact, "выходов за неделю"]],
       note: "Цифра из недельного свода 2026."
     },
@@ -252,16 +411,16 @@ function buildSlides(data) {
       kicker: "Точки 2026",
       title: "Магнит",
       hero: data.magnet.total,
-      lead: "Сданы точки, у которых и старт монтажа, и приёмка пришлись на 2026 год.",
+      lead: "Сданы точки Магнита, у которых и старт монтажа, и приёмка пришлись на 2026 год. У каждого своя цифра — просто чтобы сказать спасибо.",
       people: rosterPeople(data.magnet.people, points),
-      note: "Старты 2025 года в этот итог не входят. У каждого своя цифра, без общего зачёта."
+      note: "Старты 2025 года в этот итог не входят. Общего зачёта здесь нет."
     },
     {
       tone: "pine",
       kicker: "Точки 2026",
       title: "Аптеки",
       hero: data.apteka.total,
-      lead: "Сданы аптеки Магнита со стартом и приёмкой в 2026 году.",
+      lead: "Сданы аптеки Магнита со стартом и приёмкой в 2026 году. Спасибо всем, кто довёл аптеку до сдачи.",
       people: rosterPeople(data.apteka.people, pharmacies)
     },
     {
@@ -269,7 +428,7 @@ function buildSlides(data) {
       kicker: "Точки 2026",
       title: "Лента",
       hero: data.lenta.total,
-      lead: `У точек Ленты старт и дата приёмки стоят в 2026 году. Среди них ${fmt(data.lenta.gm)} гипермаркетов и ${fmt(data.lenta.sm)} супермаркетов.`,
+      lead: `У точек Ленты старт и дата приёмки стоят в 2026 году. Среди них ${fmt(data.lenta.gm)} гипермаркетов и ${fmt(data.lenta.sm)} супермаркетов. Спасибо за эти открытия.`,
       nums: [
         [data.lenta.gm, "ГМ"],
         [data.lenta.sm, "СМ"]
@@ -281,7 +440,7 @@ function buildSlides(data) {
       kicker: "Точки 2026",
       title: "Метро и Рамен",
       hero: null,
-      lead: `На Метро приняты ${points(data.metro.total)} со стартом и приёмкой в 2026 году. На Магнит-Рамен приняты ${points(data.ramen.total)} с датой приёмки в 2026 году.`,
+      lead: `На Метро приняты ${points(data.metro.total)} со стартом и приёмкой в 2026 году. На Магнит-Рамен приняты ${points(data.ramen.total)} с датой приёмки в 2026 году. Спасибо за эти небольшие, но свои результаты.`,
       nums: [
         [data.metro.total, "Метро"],
         [data.ramen.total, "Рамен"]
@@ -296,7 +455,7 @@ function buildSlides(data) {
       kicker: "Точки 2026",
       title: "Фасоль",
       hero: data.fasol.total,
-      lead: "Приняты точки Фасоли, у которых старт и приёмка относятся к 2026 году.",
+      lead: "Приняты точки Фасоли, у которых старт и приёмка относятся к 2026 году. Спасибо за каждую закрытую точку.",
       people: rosterPeople(data.fasol.people, points)
     },
     {
@@ -304,7 +463,7 @@ function buildSlides(data) {
       kicker: "Точки 2026",
       title: "Фасады",
       hero: data.facade.total,
-      lead: "Приняты фасадные точки Магнита с датой монтажа и датой приёмки в 2026 году.",
+      lead: "Приняты фасадные точки Магнита с датой монтажа и датой приёмки в 2026 году. Спасибо, фасады этого года уже приняты.",
       people: rosterPeople(data.facade.people, points),
       note: "Принятые точки без даты приёмки в итог года не входят."
     },
@@ -313,7 +472,7 @@ function buildSlides(data) {
       kicker: "Точки 2026",
       title: "Зал и касса",
       hero: null,
-      lead: "Приняты шелфбаннеры и точки ДО ДП ПЧ, закрытые в 2026 году.",
+      lead: "Приняты шелфбаннеры и точки ДО ДП ПЧ, закрытые в 2026 году. Спасибо за зал и кассу, которые довели до приёмки.",
       nums: [
         [data.shelf.total, "шелфбаннеры"],
         [data.extra.total, "ДО ДП ПЧ"]
@@ -327,7 +486,7 @@ function buildSlides(data) {
       kicker: "Сверка с Магнитом",
       title: "Сервис",
       hero: data.service.resolved,
-      lead: `В сверке с Магнитом в 2026 году созданы ${requests(data.service.created)}. С датой закрытия в 2026 решена ${requests(data.service.resolved)}.`,
+      lead: `В сверке с Магнитом в 2026 году созданы ${requests(data.service.created)}. С датой закрытия в 2026 решена ${requests(data.service.resolved)}. Спасибо за выезды, которые дошли до решения.`,
       nums: [
         [data.service.created, "созданы в 2026"],
         [data.service.resolved, "решены в 2026"]
@@ -340,7 +499,7 @@ function buildSlides(data) {
       kicker: "Таблица звонков и задач",
       title: "Связь",
       hero: data.calls.successful,
-      lead: `За месяцы 2026 года у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков и ${fmt(data.calls.tasksDone)} выполненных задач. Это другой источник, не фотоотчёты первой таблицы.`,
+      lead: `За месяцы 2026 года у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков и ${fmt(data.calls.tasksDone)} выполненных задач. Это таблица связи, не фотоотчёты. Спасибо, что были на связи и закрывали задачи.`,
       nums: [
         [data.calls.incoming, "входящие успешные"],
         [data.calls.outgoing, "исходящие успешные"],
@@ -358,12 +517,13 @@ function buildSlides(data) {
         }),
       note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
     },
+    ...nominationSlides(data),
     {
       tone: "pine",
       kicker: "Текущий список",
       title: "Свои цифры",
       hero: null,
-      lead: "Это не общий зачёт. У каждого менеджера — только свои закрытые точки, заявки и задачи 2026 года.",
+      lead: "Это не общий зачёт и не сравнение. У каждого менеджера — только свои закрытые точки, заявки и задачи 2026 года. Спасибо каждому за свою часть года.",
       people: personalCards(data)
     },
     {
@@ -371,7 +531,7 @@ function buildSlides(data) {
       kicker: "Финал",
       title: "С Новым годом",
       hero: null,
-      lead: "Спасибо проектному отделу. Год сложился из точек, выездов и людей, которые доводили свою работу до закрытия.",
+      lead: "Спасибо проектному отделу. Год сложился из точек, выездов, звонков и людей, которые по-доброму доводили свою работу до закрытия. С Новым годом, пусть следующий будет тёплым.",
       note: "НПК ЭДТЕХ СОЛЮШНС · итоги 2026"
     }
   ];
@@ -426,6 +586,75 @@ function yearOf(value) {
   return null;
 }
 
+function monthOf(value) {
+  const text = String(value || "").trim();
+  if (!text || text.startsWith("#")) return null;
+  let match = text.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+  if (match) return Number(match[2]);
+  match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) return Number(match[2]);
+  return null;
+}
+
+function regionKey(value) {
+  const text = String(value || "").trim().toLowerCase().replace(/ё/g, "е").replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
+  const aliases = {
+    "респ татарстан": "татарстан",
+    "татарстан респ": "татарстан",
+    "республика татарстан": "татарстан",
+    "татарстан": "татарстан",
+    "респ башкортостан": "башкортостан",
+    "башкортостан респ": "башкортостан",
+    "республика башкортостан": "башкортостан",
+    "башкортостан": "башкортостан",
+    "нижегородская обл": "нижегородская область",
+    "нижегородская область": "нижегородская область",
+    "нижний новгород": "нижегородская область",
+    "санкт петербург г": "санкт-петербург",
+    "санкт-петербург г": "санкт-петербург",
+    "санкт петербург": "санкт-петербург",
+    "санкт-петербург": "санкт-петербург",
+    "кемеровская обл": "кемеровская область",
+    "кемеровская область": "кемеровская область",
+    "новосибирская обл": "новосибирская область",
+    "новосибирская область": "новосибирская область",
+    "астраханская обл": "астраханская область",
+    "астраханская область": "астраханская область",
+    "волгоградская обл": "волгоградская область",
+    "волгоградская область": "волгоградская область",
+    "пермский край": "пермский край",
+    "ставропольский край": "ставропольский край"
+  };
+  return aliases[text] || text;
+}
+
+function addRegion(map, region, name) {
+  if (!map[region]) map[region] = {};
+  map[region][name] = (map[region][name] || 0) + 1;
+}
+
+function rosterRegions(map) {
+  const out = {};
+  Object.keys(map || {}).forEach((region) => {
+    const people = rosterOnly(map[region]);
+    if (Object.keys(people).length) out[region] = people;
+  });
+  return out;
+}
+
+function mergeRegions(parts) {
+  const out = {};
+  parts.forEach((part) => {
+    Object.keys(part.regionPeople || {}).forEach((region) => {
+      if (!out[region]) out[region] = {};
+      Object.keys(part.regionPeople[region]).forEach((name) => {
+        out[region][name] = (out[region][name] || 0) + part.regionPeople[region][name];
+      });
+    });
+  });
+  return rosterRegions(out);
+}
+
 function headerMap(header) {
   const map = {};
   header.forEach((name, i) => {
@@ -472,8 +701,13 @@ function countProject(rows, spec) {
   const manager = col(map, spec.manager);
   const status = spec.status ? col(map, spec.status) : null;
   const extra = spec.extra ? col(map, spec.extra) : null;
+  const region = col(map, "Регион");
   const people = {};
   const extraCount = {};
+  const extraPeople = {};
+  const months = {};
+  const monthPeople = {};
+  const regionPeople = {};
   let total = 0;
   rows.slice(1).forEach((row) => {
     if (status !== null && cell(row, status).trim() !== spec.statusValue) return;
@@ -481,12 +715,41 @@ function countProject(rows, spec) {
     total += 1;
     const name = normName(cell(row, manager));
     people[name] = (people[name] || 0) + 1;
+    addRegion(regionPeople, regionKey(cell(row, region)), name);
+    const month = monthOf(cell(row, accept));
+    if (month) {
+      months[month] = (months[month] || 0) + 1;
+      if (!monthPeople[month]) monthPeople[month] = {};
+      monthPeople[month][name] = (monthPeople[month][name] || 0) + 1;
+    }
     if (extra !== null) {
       const key = cell(row, extra).trim();
       extraCount[key] = (extraCount[key] || 0) + 1;
+      if (key === "ГМ") extraPeople[name] = (extraPeople[name] || 0) + 1;
     }
   });
-  return { total, people, extraCount };
+  return { total, people, extraCount, extraPeople, months, monthPeople, regionPeople };
+}
+
+function mergeMonths(parts) {
+  const out = {};
+  parts.forEach((part) => {
+    Object.keys(part.months || {}).forEach((month) => {
+      out[month] = (out[month] || 0) + part.months[month];
+    });
+  });
+  return out;
+}
+
+function mergeMonthPeople(parts, month) {
+  const people = {};
+  parts.forEach((part) => {
+    const source = (part.monthPeople && part.monthPeople[month]) || {};
+    Object.keys(source).forEach((name) => {
+      people[name] = (people[name] || 0) + source[name];
+    });
+  });
+  return rosterOnly(people);
 }
 
 function rosterOnly(people) {
@@ -545,19 +808,29 @@ function readService(rows) {
   const bmcCol = col(map, "Дата закрытия в BMC");
   const acceptCol = col(map, "Приемка");
   const managerCol = col(map, "Менеджер");
+  const regionCol = col(map, "Регион");
   const people = {};
+  const monthPeople = {};
+  const regionPeople = {};
   let created = 0;
   let resolved = 0;
   rows.slice(1).forEach((row) => {
     if (yearOf(cell(row, createdCol)) === 2026) created += 1;
-    const closeYear = yearOf(cell(row, closeCol)) || yearOf(cell(row, bmcCol));
+    const closeValue = yearOf(cell(row, closeCol)) ? cell(row, closeCol) : cell(row, bmcCol);
+    const closeYear = yearOf(closeValue);
     if (cell(row, acceptCol).trim() === "Решен" && closeYear === 2026) {
       resolved += 1;
       const name = normName(cell(row, managerCol));
       people[name] = (people[name] || 0) + 1;
+      addRegion(regionPeople, regionKey(cell(row, regionCol)), name);
+      const month = monthOf(closeValue);
+      if (month) {
+        if (!monthPeople[month]) monthPeople[month] = {};
+        monthPeople[month][name] = (monthPeople[month][name] || 0) + 1;
+      }
     }
   });
-  return { created, resolved, people };
+  return { created, resolved, people, monthPeople, regionPeople };
 }
 
 function sheetUrl(name, sheetId = SHEET_ID) {
@@ -588,8 +861,10 @@ function readCalls(rows) {
     incoming += num(cell(row, 4));
     outgoing += num(cell(row, 5));
     tasksDone += taskCount;
-    if (!people[name]) people[name] = { calls: 0, tasks: 0 };
+    if (!people[name]) people[name] = { calls: 0, incoming: 0, outgoing: 0, tasks: 0 };
     people[name].calls += calls;
+    people[name].incoming += num(cell(row, 4));
+    people[name].outgoing += num(cell(row, 5));
     people[name].tasks += taskCount;
   });
   if (months.size < 12) throw new Error("В справочнике звонков нет всех месяцев 2026");
@@ -659,6 +934,7 @@ async function loadLiveSlice() {
       sm: lenta.extraCount["СМ"] || 0,
       people: rosterOnly(lenta.people)
     },
+    lentaGmPeople: rosterOnly(lenta.extraPeople),
     metro: { total: metro.total, people: rosterOnly(metro.people) },
     ramen: { total: ramen.total, people: rosterOnly(ramen.people) },
     fasol: { total: fasol.total, people: rosterOnly(fasol.people) },
@@ -670,7 +946,17 @@ async function loadLiveSlice() {
       resolved: service.resolved,
       people: rosterOnly(service.people)
     },
-    calls: readCalls(callRows)
+    calls: readCalls(callRows),
+    pointMonths: mergeMonths([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra]),
+    decemberPeople: mergeMonthPeople([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra], 12),
+    serviceSeptemberPeople: rosterOnly(service.monthPeople[9] || {}),
+    pointRegions: mergeRegions([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra]),
+    sheetRegions: {
+      "lenta:кемеровская область": rosterOnly((lenta.regionPeople && lenta.regionPeople["кемеровская область"]) || {}),
+      "apteka:волгоградская область": rosterOnly((apteka.regionPeople && apteka.regionPeople["волгоградская область"]) || {}),
+      "extra:ставропольский край": rosterOnly((extra.regionPeople && extra.regionPeople["ставропольский край"]) || {})
+    },
+    serviceRegions: rosterRegions(service.regionPeople)
   };
 }
 
@@ -718,7 +1004,7 @@ function render() {
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
   stage.innerHTML = `
-    <article class="card enter-${motion}" data-card="${slide.title}">
+    <article class="card enter-${motion}${slide.award ? " is-award" : ""}" data-card="${slide.title}">
       <p class="kicker">${slide.kicker}</p>
       <h1>${slide.title}</h1>
       ${hero}
@@ -734,6 +1020,44 @@ function render() {
   next.disabled = index === slides.length - 1;
   renderGarland();
   animateCounts(stage);
+  if (slide.award) burstSparks();
+}
+
+function burstSparks() {
+  const canvas = document.getElementById("spark");
+  if (!canvas || reduceMotion) return;
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const bits = Array.from({ length: 28 }, () => ({
+    x: canvas.width * (0.35 + Math.random() * 0.3),
+    y: canvas.height * 0.28,
+    vx: (Math.random() - 0.5) * 6,
+    vy: -2 - Math.random() * 4,
+    life: 1,
+    color: ["#f0c36a", "#ff7a70", "#3dbe86", "#8fd4ff"][Math.floor(Math.random() * 4)]
+  }));
+  const tick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    bits.forEach((bit) => {
+      bit.x += bit.vx;
+      bit.y += bit.vy;
+      bit.vy += 0.12;
+      bit.life -= 0.03;
+      if (bit.life <= 0) return;
+      alive = true;
+      ctx.globalAlpha = Math.max(0, bit.life);
+      ctx.fillStyle = bit.color;
+      ctx.beginPath();
+      ctx.arc(bit.x, bit.y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    if (alive) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+  tick();
 }
 
 function go(nextIndex) {

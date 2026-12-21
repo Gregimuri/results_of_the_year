@@ -24,28 +24,46 @@ html, body {
   font-family: Manrope, "Segoe UI", sans-serif;
 }
 
-.snow {
+.snow, .spark {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 1;
+}
+
+.snow { z-index: 1; }
+.spark { z-index: 3; }
+
+.glow, .ornament {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .glow {
-  position: fixed;
   width: 280px;
   height: 280px;
   border-radius: 50%;
   filter: blur(40px);
-  pointer-events: none;
-  z-index: 0;
   opacity: .45;
 }
 
 .glow-a { left: -60px; top: 80px; background: rgba(31, 122, 87, .55); animation: drift 9s ease-in-out infinite; }
 .glow-b { right: -40px; bottom: 40px; background: rgba(212, 83, 74, .4); animation: drift 11s ease-in-out infinite reverse; }
+.glow-c { left: 42%; top: 38%; background: rgba(240, 195, 106, .22); animation: drift 13s ease-in-out infinite; }
+
+.ornament {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 0 18px currentColor;
+  animation: bob 4.8s ease-in-out infinite;
+}
+
+.ornament-a { left: 18px; top: 118px; background: #ff7a70; color: #ff7a70; }
+.ornament-b { right: 22px; top: 168px; background: var(--gold); color: var(--gold); animation-delay: .8s; }
+.ornament-c { right: 48px; bottom: 92px; background: #3dbe86; color: #3dbe86; animation-delay: 1.4s; }
 
 .top, .bar, .garland, .stage { position: relative; z-index: 2; }
 
@@ -116,7 +134,11 @@ html, body {
   background: #3a2a22;
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25);
   cursor: pointer;
+  animation: sway 3.4s ease-in-out infinite;
 }
+
+.garland button:nth-child(3n) { animation-delay: .4s; }
+.garland button:nth-child(3n+1) { animation-delay: .8s; }
 
 .garland button[data-tone="gold"] { background: #8a6230; }
 .garland button[data-tone="pine"] { background: #1d4d3a; }
@@ -146,6 +168,7 @@ html, body {
   min-height: calc(100vh - 220px);
   padding: 4px 28px 8px;
   outline: none;
+  perspective: 1200px;
 }
 
 .hero-number {
@@ -168,10 +191,21 @@ html, body {
   display: grid;
   align-content: center;
   gap: 16px;
+  transform-origin: center;
 }
 
-.card.enter-next { animation: cardInNext .55s cubic-bezier(.2, .8, .2, 1); }
-.card.enter-prev { animation: cardInPrev .55s cubic-bezier(.2, .8, .2, 1); }
+.card.enter-next { animation: cardInNext .62s cubic-bezier(.2, .8, .2, 1); }
+.card.enter-prev { animation: cardInPrev .62s cubic-bezier(.2, .8, .2, 1); }
+
+.card.is-award {
+  border-color: rgba(240, 195, 106, .55);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35), 0 0 42px rgba(240, 195, 106, .12);
+}
+
+.card.is-award .lead {
+  font-family: Unbounded, Manrope, sans-serif;
+  color: #fff4df;
+}
 
 .card::after {
   content: "";
@@ -195,10 +229,10 @@ html, body {
 
 h1 {
   margin: 0;
-  max-width: 16ch;
+  max-width: 18ch;
   font-family: Unbounded, Manrope, sans-serif;
-  font-size: clamp(36px, 6vw, 72px);
-  line-height: 1.02;
+  font-size: clamp(32px, 5.4vw, 64px);
+  line-height: 1.05;
   font-weight: 700;
 }
 
@@ -262,18 +296,20 @@ h1 {
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+  transition: transform .2s ease, filter .2s ease;
 }
 
+.bar button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
 .bar button:disabled { opacity: .35; cursor: default; }
 .hint { color: var(--muted); font-size: 14px; }
 
 @keyframes cardInNext {
-  from { opacity: 0; transform: translateX(48px) scale(.98); }
+  from { opacity: 0; transform: translateX(56px) rotateY(-8deg) scale(.97); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes cardInPrev {
-  from { opacity: 0; transform: translateX(-48px) scale(.98); }
+  from { opacity: 0; transform: translateX(-56px) rotateY(8deg) scale(.97); }
   to { opacity: 1; transform: none; }
 }
 
@@ -290,14 +326,23 @@ h1 {
   50% { transform: translate(18px, 12px); }
 }
 
+@keyframes bob {
+  50% { transform: translateY(8px); }
+}
+
+@keyframes sway {
+  50% { transform: translateY(3px); }
+}
+
 @media (max-width: 720px) {
   .top, .bar, .garland, .stage { padding-left: 14px; padding-right: 14px; }
   .card { padding: 24px 18px; min-height: auto; }
   .hint { display: none; }
   h1 { max-width: none; }
+  .ornament { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .num, .person, .glow, .garland button { animation: none !important; }
-  .snow { display: none; }
+  .card, .num, .person, .glow, .garland button, .ornament, .bar button { animation: none !important; transition: none; }
+  .snow, .spark { display: none; }
 }
