@@ -6,7 +6,7 @@ const ROSTER_LIST = [
   "Майшева София", "Заворотных Мария", "Ивашнева Анастасия", "Большанина Людмила",
   "Муха Екатерина", "Оруджев Никита", "Носонович Михаил", "Казак Светлана",
   "Романов Владислав", "Гончарова Диана", "Пузикова Ева", "Шульняев Артур",
-  "Быкова Анастасия", "Коноверова Алиса", "Дмитриенко Дарья", "Федорцова Карина",
+  "Быкова Анастасия", "Коноверова Алиса", "Федорцова Карина",
   "Лыкова Татьяна", "Брилиантов Антон", "Крючкова Полина", "Плюснина Дарья",
   "Колосок Анастасия"
 ];
@@ -35,7 +35,7 @@ const snapshot = {
       "Майшева София": 32, "Заворотных Мария": 30, "Ивашнева Анастасия": 100, "Большанина Людмила": 31,
       "Муха Екатерина": 70, "Оруджев Никита": 24, "Носонович Михаил": 32, "Казак Светлана": 72,
       "Романов Владислав": 9, "Гончарова Диана": 1, "Пузикова Ева": 34, "Шульняев Артур": 9,
-      "Быкова Анастасия": 17, "Коноверова Алиса": 19, "Дмитриенко Дарья": 9, "Лыкова Татьяна": 7,
+      "Быкова Анастасия": 17, "Коноверова Алиса": 19, "Лыкова Татьяна": 7,
       "Брилиантов Антон": 10, "Крючкова Полина": 2
     }
   },
@@ -45,7 +45,7 @@ const snapshot = {
       "Майшева София": 76, "Заворотных Мария": 32, "Ивашнева Анастасия": 70, "Большанина Людмила": 20,
       "Муха Екатерина": 50, "Оруджев Никита": 36, "Носонович Михаил": 45, "Казак Светлана": 62,
       "Романов Владислав": 40, "Гончарова Диана": 11, "Пузикова Ева": 4, "Шульняев Артур": 12,
-      "Быкова Анастасия": 6, "Коноверова Алиса": 4, "Дмитриенко Дарья": 10, "Лыкова Татьяна": 1,
+      "Быкова Анастасия": 6, "Коноверова Алиса": 4, "Лыкова Татьяна": 1,
       "Брилиантов Антон": 6, "Крючкова Полина": 2
     }
   },
@@ -55,7 +55,7 @@ const snapshot = {
       "Майшева София": 24, "Заворотных Мария": 1, "Ивашнева Анастасия": 3, "Большанина Людмила": 7,
       "Муха Екатерина": 14, "Оруджев Никита": 25, "Носонович Михаил": 20, "Казак Светлана": 27,
       "Романов Владислав": 3, "Гончарова Диана": 1, "Пузикова Ева": 1, "Шульняев Артур": 12,
-      "Дмитриенко Дарья": 1, "Крючкова Полина": 3
+      "Крючкова Полина": 3
     }
   },
   metro: {
@@ -63,7 +63,7 @@ const snapshot = {
     people: {
       "Майшева София": 9, "Заворотных Мария": 7, "Ивашнева Анастасия": 23, "Большанина Людмила": 3,
       "Муха Екатерина": 8, "Оруджев Никита": 6, "Носонович Михаил": 5, "Казак Светлана": 9,
-      "Романов Владислав": 5, "Пузикова Ева": 1, "Шульняев Артур": 1, "Дмитриенко Дарья": 1
+      "Романов Владислав": 5, "Пузикова Ева": 1, "Шульняев Артур": 1
     }
   },
   ramen: {
@@ -103,7 +103,7 @@ const snapshot = {
       "Майшева София": 20, "Заворотных Мария": 23, "Ивашнева Анастасия": 19, "Большанина Людмила": 41,
       "Муха Екатерина": 58, "Оруджев Никита": 35, "Носонович Михаил": 48, "Казак Светлана": 47,
       "Романов Владислав": 22, "Гончарова Диана": 31, "Пузикова Ева": 118, "Шульняев Артур": 23,
-      "Быкова Анастасия": 31, "Коноверова Алиса": 49, "Дмитриенко Дарья": 24, "Федорцова Карина": 4,
+      "Быкова Анастасия": 31, "Коноверова Алиса": 49, "Федорцова Карина": 4,
       "Лыкова Татьяна": 14, "Брилиантов Антон": 16, "Крючкова Полина": 2, "Колосок Анастасия": 5
     }
   },
@@ -122,7 +122,7 @@ const snapshot = {
   decemberPeople: {
     "Носонович Михаил": 34, "Пузикова Ева": 32, "Казак Светлана": 32, "Муха Екатерина": 27,
     "Большанина Людмила": 26, "Ивашнева Анастасия": 23, "Брилиантов Антон": 19, "Быкова Анастасия": 15,
-    "Коноверова Алиса": 13, "Оруджев Никита": 10, "Майшева София": 9, "Дмитриенко Дарья": 7,
+    "Коноверова Алиса": 13, "Оруджев Никита": 10, "Майшева София": 9,
     "Шульняев Артур": 7, "Лыкова Татьяна": 7, "Романов Владислав": 5, "Колосок Анастасия": 5,
     "Крючкова Полина": 2, "Федорцова Карина": 1
   },
@@ -135,7 +135,7 @@ const snapshot = {
     "Майшева София": 22, "Носонович Михаил": 15, "Муха Екатерина": 12, "Оруджев Никита": 11,
     "Казак Светлана": 10, "Большанина Людмила": 7, "Шульняев Артур": 6, "Романов Владислав": 3,
     "Крючкова Полина": 3, "Ивашнева Анастасия": 2, "Заворотных Мария": 1, "Гончарова Диана": 1,
-    "Пузикова Ева": 1, "Дмитриенко Дарья": 1
+    "Пузикова Ева": 1
   },
   pointRegions: {
     "пермский край": { "Оруджев Никита": 116, "Заворотных Мария": 41, "Пузикова Ева": 2 },
@@ -146,7 +146,7 @@ const snapshot = {
   },
   sheetRegions: {
     "lenta:кемеровская область": { "Шульняев Артур": 12, "Муха Екатерина": 2 },
-    "apteka:волгоградская область": { "Дмитриенко Дарья": 6, "Носонович Михаил": 1 },
+    "apteka:волгоградская область": { "Носонович Михаил": 1 },
     "extra:ставропольский край": { "Быкова Анастасия": 9, "Муха Екатерина": 3 }
   },
   serviceRegions: {
@@ -162,7 +162,7 @@ const snapshot = {
     successful: 15516,
     incoming: 7098,
     outgoing: 8418,
-    tasksDone: 11820,
+    tasksDone: 11723,
     people: {
       "Майшева София": { calls: 1498, incoming: 865, outgoing: 633, tasks: 1815 },
       "Заворотных Мария": { calls: 1733, incoming: 831, outgoing: 902, tasks: 1118 },
@@ -178,7 +178,6 @@ const snapshot = {
       "Шульняев Артур": { calls: 270, incoming: 82, outgoing: 188, tasks: 182 },
       "Быкова Анастасия": { calls: 0, incoming: 0, outgoing: 0, tasks: 166 },
       "Коноверова Алиса": { calls: 738, incoming: 225, outgoing: 513, tasks: 122 },
-      "Дмитриенко Дарья": { calls: 0, incoming: 0, outgoing: 0, tasks: 97 },
       "Федорцова Карина": { calls: 0, incoming: 0, outgoing: 0, tasks: 480 },
       "Лыкова Татьяна": { calls: 4, incoming: 2, outgoing: 2, tasks: 69 },
       "Брилиантов Антон": { calls: 113, incoming: 65, outgoing: 48, tasks: 83 },
@@ -364,7 +363,7 @@ function personalCards(data) {
 function buildSlides(data) {
   data = {
     ...data,
-    calls: data.calls || snapshot.calls,
+    calls: rosterCalls(data.calls || snapshot.calls),
     pointMonths: data.pointMonths || snapshot.pointMonths,
     decemberPeople: data.decemberPeople || snapshot.decemberPeople,
     serviceSeptemberPeople: data.serviceSeptemberPeople || snapshot.serviceSeptemberPeople,
@@ -438,17 +437,20 @@ function buildSlides(data) {
     {
       tone: "berry",
       kicker: "Точки 2026",
-      title: "Метро и Рамен",
-      hero: null,
-      lead: `На Метро приняты ${points(data.metro.total)} со стартом и приёмкой в 2026 году. На Магнит-Рамен приняты ${points(data.ramen.total)} с датой приёмки в 2026 году. Спасибо за эти небольшие, но свои результаты.`,
-      nums: [
-        [data.metro.total, "Метро"],
-        [data.ramen.total, "Рамен"]
-      ],
-      people: rosterPeople(data.metro.people, (n) => `Метро, ${points(n)}`).concat(
-        rosterPeople(data.ramen.people, (n) => `Рамен, ${points(n)}`)
-      ),
-      note: "Точку без даты старта и точку без даты приёмки в итог года не ставили."
+      title: "Метро",
+      hero: data.metro.total,
+      lead: "Приняты точки Метро со стартом и приёмкой в 2026 году. Спасибо за эти открытия.",
+      people: rosterPeople(data.metro.people, points),
+      note: "Точку без даты старта в итог года не ставили."
+    },
+    {
+      tone: "gold",
+      kicker: "Точки 2026",
+      title: "Рамен",
+      hero: data.ramen.total,
+      lead: "Приняты точки Магнит-Рамен с датой приёмки в 2026 году. Спасибо за эти свои результаты.",
+      people: rosterPeople(data.ramen.people, points),
+      note: "Точку без даты приёмки в итог года не ставили."
     },
     {
       tone: "gold",
@@ -470,19 +472,21 @@ function buildSlides(data) {
     {
       tone: "ice",
       kicker: "Точки 2026",
-      title: "Зал и касса",
-      hero: null,
-      lead: "Приняты шелфбаннеры и точки ДО ДП ПЧ, закрытые в 2026 году. Спасибо за зал и кассу, которые довели до приёмки.",
-      nums: [
-        [data.shelf.total, "шелфбаннеры"],
-        [data.extra.total, "ДО ДП ПЧ"]
-      ],
-      people: rosterPeople(data.shelf.people, (n) => `шелфбаннеры, ${points(n)}`).concat(
-        rosterPeople(data.extra.people, (n) => `ДО, ${points(n)}`)
-      )
+      title: "Шелфбаннеры",
+      hero: data.shelf.total,
+      lead: "Приняты шелфбаннеры, закрытые в 2026 году. Спасибо за зал, который довели до приёмки.",
+      people: rosterPeople(data.shelf.people, points)
     },
     {
       tone: "berry",
+      kicker: "Точки 2026",
+      title: "ДО ДП ПЧ",
+      hero: data.extra.total,
+      lead: "Приняты точки ДО ДП ПЧ, закрытые в 2026 году. Спасибо за кассу, которую довели до приёмки.",
+      people: rosterPeople(data.extra.people, points)
+    },
+    {
+      tone: "pine",
       kicker: "Сверка с Магнитом",
       title: "Сервис",
       hero: data.service.resolved,
@@ -497,24 +501,29 @@ function buildSlides(data) {
     {
       tone: "gold",
       kicker: "Таблица звонков и задач",
-      title: "Связь",
+      title: "Звонки",
       hero: data.calls.successful,
-      lead: `За месяцы 2026 года у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков и ${fmt(data.calls.tasksDone)} выполненных задач. Это таблица связи, не фотоотчёты. Спасибо, что были на связи и закрывали задачи.`,
+      lead: `За месяцы 2026 года у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков. Это таблица связи, не фотоотчёты. Спасибо, что были на связи.`,
       nums: [
         [data.calls.incoming, "входящие успешные"],
-        [data.calls.outgoing, "исходящие успешные"],
-        [data.calls.tasksDone, "задачи выполнены"]
+        [data.calls.outgoing, "исходящие успешные"]
       ],
       people: ROSTER_LIST
-        .filter((name) => data.calls.people[name] && (data.calls.people[name].calls || data.calls.people[name].tasks))
+        .filter((name) => data.calls.people[name] && data.calls.people[name].calls)
         .sort((a, b) => a.localeCompare(b, "ru"))
-        .map((name) => {
-          const item = data.calls.people[name];
-          const bits = [];
-          if (item.calls) bits.push(callsWord(item.calls));
-          if (item.tasks) bits.push(tasksWord(item.tasks));
-          return [name, bits.join(", ")];
-        }),
+        .map((name) => [name, callsWord(data.calls.people[name].calls)]),
+      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
+    },
+    {
+      tone: "ice",
+      kicker: "Битрикс",
+      title: "Задачи в Битриксе",
+      hero: data.calls.tasksDone,
+      lead: `За месяцы 2026 года у менеджеров текущего списка выполнены ${tasksWord(data.calls.tasksDone)} в Битриксе. Это не фотоотчёты первой таблицы. Спасибо за доведённые дела.`,
+      people: ROSTER_LIST
+        .filter((name) => data.calls.people[name] && data.calls.people[name].tasks)
+        .sort((a, b) => a.localeCompare(b, "ru"))
+        .map((name) => [name, tasksWord(data.calls.people[name].tasks)]),
       note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
     },
     ...nominationSlides(data),
@@ -758,6 +767,24 @@ function rosterOnly(people) {
     if (people[name]) out[name] = people[name];
   });
   return out;
+}
+
+function rosterCalls(calls) {
+  const people = {};
+  let successful = 0;
+  let incoming = 0;
+  let outgoing = 0;
+  let tasksDone = 0;
+  ROSTER_LIST.forEach((name) => {
+    const item = calls && calls.people && calls.people[name];
+    if (!item) return;
+    people[name] = item;
+    successful += item.calls || 0;
+    incoming += item.incoming || 0;
+    outgoing += item.outgoing || 0;
+    tasksDone += item.tasks || 0;
+  });
+  return { successful, incoming, outgoing, tasksDone, people };
 }
 
 function readWeekly(rows) {
