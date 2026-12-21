@@ -1,15 +1,16 @@
 const SHEET_ID = "1VFA_-Uhx8lXfKsE2Aoj6H3WfqrVZBv4Vlwmvs5y1LIs";
 const CALLS_SHEET_ID = "1FNv6xdGNAtkAFWt36SqQ3dXAZh4FAvF6_RZj6qgQnuA";
-const STORE_KEY = "marshrut-2026-slice";
+const STORE_KEY = "itogi-2026-slice";
 
-const ROSTER = new Set([
+const ROSTER_LIST = [
   "Майшева София", "Заворотных Мария", "Ивашнева Анастасия", "Большанина Людмила",
   "Муха Екатерина", "Оруджев Никита", "Носонович Михаил", "Казак Светлана",
   "Романов Владислав", "Гончарова Диана", "Пузикова Ева", "Шульняев Артур",
   "Быкова Анастасия", "Коноверова Алиса", "Дмитриенко Дарья", "Федорцова Карина",
   "Лыкова Татьяна", "Брилиантов Антон", "Крючкова Полина", "Плюснина Дарья",
-  "Колосок Анастасия", "Рубцов Егор", "Симаков Вячеслав", "Грачев Евгений"
-]);
+  "Колосок Анастасия"
+];
+const ROSTER = new Set(ROSTER_LIST);
 
 const SHEETS = {
   weekly: "Сводный отчет",
@@ -27,49 +28,137 @@ const SHEETS = {
 
 const snapshot = {
   weekly: { plan: 11173, fact: 10814, accepted: 9808, peakWeek: 51, peakFact: 519, week52: 4, week53: 3 },
-  magnet: { total: 548, people: { "Ивашнева Анастасия": 100, "Казак Светлана": 72, "Муха Екатерина": 70 } },
-  apteka: { total: 557, people: { "Майшева София": 76, "Ивашнева Анастасия": 70, "Казак Светлана": 62 } },
-  lenta: { total: 177, gm: 115, sm: 62, people: { "Казак Светлана": 27, "Оруджев Никита": 25, "Майшева София": 24 } },
-  metro: { total: 89, people: { "Ивашнева Анастасия": 23 } },
-  ramen: { total: 19, people: { "Казак Светлана": 7, "Муха Екатерина": 4 } },
-  fasol: { total: 389, people: { "Муха Екатерина": 78, "Казак Светлана": 63, "Носонович Михаил": 47 } },
-  facade: { total: 858, people: { "Ивашнева Анастасия": 131, "Большанина Людмила": 103, "Оруджев Никита": 103 } },
-  shelf: { total: 426, people: { "Большанина Людмила": 96, "Казак Светлана": 65 } },
-  extra: { total: 655, people: { "Пузикова Ева": 118, "Коноверова Алиса": 49 } },
+  magnet: {
+    total: 548,
+    people: {
+      "Майшева София": 32, "Заворотных Мария": 30, "Ивашнева Анастасия": 100, "Большанина Людмила": 31,
+      "Муха Екатерина": 70, "Оруджев Никита": 24, "Носонович Михаил": 32, "Казак Светлана": 72,
+      "Романов Владислав": 9, "Гончарова Диана": 1, "Пузикова Ева": 34, "Шульняев Артур": 9,
+      "Быкова Анастасия": 17, "Коноверова Алиса": 19, "Дмитриенко Дарья": 9, "Лыкова Татьяна": 7,
+      "Брилиантов Антон": 10, "Крючкова Полина": 2
+    }
+  },
+  apteka: {
+    total: 557,
+    people: {
+      "Майшева София": 76, "Заворотных Мария": 32, "Ивашнева Анастасия": 70, "Большанина Людмила": 20,
+      "Муха Екатерина": 50, "Оруджев Никита": 36, "Носонович Михаил": 45, "Казак Светлана": 62,
+      "Романов Владислав": 40, "Гончарова Диана": 11, "Пузикова Ева": 4, "Шульняев Артур": 12,
+      "Быкова Анастасия": 6, "Коноверова Алиса": 4, "Дмитриенко Дарья": 10, "Лыкова Татьяна": 1,
+      "Брилиантов Антон": 6, "Крючкова Полина": 2
+    }
+  },
+  lenta: {
+    total: 177, gm: 115, sm: 62,
+    people: {
+      "Майшева София": 24, "Заворотных Мария": 1, "Ивашнева Анастасия": 3, "Большанина Людмила": 7,
+      "Муха Екатерина": 14, "Оруджев Никита": 25, "Носонович Михаил": 20, "Казак Светлана": 27,
+      "Романов Владислав": 3, "Гончарова Диана": 1, "Пузикова Ева": 1, "Шульняев Артур": 12,
+      "Дмитриенко Дарья": 1, "Крючкова Полина": 3
+    }
+  },
+  metro: {
+    total: 89,
+    people: {
+      "Майшева София": 9, "Заворотных Мария": 7, "Ивашнева Анастасия": 23, "Большанина Людмила": 3,
+      "Муха Екатерина": 8, "Оруджев Никита": 6, "Носонович Михаил": 5, "Казак Светлана": 9,
+      "Романов Владислав": 5, "Пузикова Ева": 1, "Шульняев Артур": 1, "Дмитриенко Дарья": 1
+    }
+  },
+  ramen: {
+    total: 19,
+    people: {
+      "Майшева София": 3, "Ивашнева Анастасия": 2, "Муха Екатерина": 4, "Оруджев Никита": 1, "Казак Светлана": 7
+    }
+  },
+  fasol: {
+    total: 389,
+    people: {
+      "Майшева София": 46, "Заворотных Мария": 21, "Ивашнева Анастасия": 16, "Большанина Людмила": 29,
+      "Муха Екатерина": 78, "Оруджев Никита": 31, "Носонович Михаил": 47, "Казак Светлана": 63,
+      "Романов Владислав": 20
+    }
+  },
+  facade: {
+    total: 858,
+    people: {
+      "Майшева София": 100, "Заворотных Мария": 77, "Ивашнева Анастасия": 131, "Большанина Людмила": 103,
+      "Муха Екатерина": 102, "Оруджев Никита": 103, "Носонович Михаил": 32, "Казак Светлана": 71,
+      "Романов Владислав": 57
+    }
+  },
+  shelf: {
+    total: 426,
+    people: {
+      "Майшева София": 22, "Заворотных Мария": 28, "Ивашнева Анастасия": 21, "Большанина Людмила": 96,
+      "Муха Екатерина": 28, "Оруджев Никита": 35, "Носонович Михаил": 16, "Казак Светлана": 65,
+      "Романов Владислав": 42, "Гончарова Диана": 24, "Пузикова Ева": 4, "Быкова Анастасия": 9,
+      "Федорцова Карина": 1, "Брилиантов Антон": 9
+    }
+  },
+  extra: {
+    total: 655,
+    people: {
+      "Майшева София": 20, "Заворотных Мария": 23, "Ивашнева Анастасия": 19, "Большанина Людмила": 41,
+      "Муха Екатерина": 58, "Оруджев Никита": 35, "Носонович Михаил": 48, "Казак Светлана": 47,
+      "Романов Владислав": 22, "Гончарова Диана": 31, "Пузикова Ева": 118, "Шульняев Артур": 23,
+      "Быкова Анастасия": 31, "Коноверова Алиса": 49, "Дмитриенко Дарья": 24, "Федорцова Карина": 4,
+      "Лыкова Татьяна": 14, "Брилиантов Антон": 16, "Крючкова Полина": 2, "Колосок Анастасия": 5
+    }
+  },
   service: {
     created: 6890,
     resolved: 5661,
     people: {
-      "Майшева София": 983, "Гончарова Диана": 971, "Заворотных Мария": 501,
-      "Федорцова Карина": 300, "Грачев Евгений": 106, "Рубцов Егор": 86,
-      "Плюснина Дарья": 61, "Симаков Вячеслав": 75
+      "Майшева София": 983, "Заворотных Мария": 501, "Ивашнева Анастасия": 29, "Большанина Людмила": 100,
+      "Муха Екатерина": 280, "Оруджев Никита": 231, "Носонович Михаил": 141, "Казак Светлана": 313,
+      "Романов Владислав": 45, "Гончарова Диана": 971, "Пузикова Ева": 189, "Шульняев Артур": 44,
+      "Быкова Анастасия": 4, "Федорцова Карина": 300, "Брилиантов Антон": 8, "Крючкова Полина": 1,
+      "Плюснина Дарья": 61, "Колосок Анастасия": 6
     }
   },
   calls: {
     successful: 15516,
     incoming: 7098,
     outgoing: 8418,
-    tasksDone: 12099,
+    tasksDone: 11820,
     people: {
-      "Казак Светлана": { calls: 3007, tasks: 1046 },
-      "Большанина Людмила": { calls: 2842, tasks: 651 },
+      "Майшева София": { calls: 1498, tasks: 1815 },
       "Заворотных Мария": { calls: 1733, tasks: 1118 },
-      "Майшева София": { calls: 1498, tasks: 1815 }
+      "Ивашнева Анастасия": { calls: 1318, tasks: 789 },
+      "Большанина Людмила": { calls: 2842, tasks: 651 },
+      "Муха Екатерина": { calls: 1435, tasks: 1138 },
+      "Оруджев Никита": { calls: 1280, tasks: 827 },
+      "Носонович Михаил": { calls: 522, tasks: 781 },
+      "Казак Светлана": { calls: 3007, tasks: 1046 },
+      "Романов Владислав": { calls: 481, tasks: 569 },
+      "Гончарова Диана": { calls: 275, tasks: 1299 },
+      "Пузикова Ева": { calls: 0, tasks: 462 },
+      "Шульняев Артур": { calls: 270, tasks: 182 },
+      "Быкова Анастасия": { calls: 0, tasks: 166 },
+      "Коноверова Алиса": { calls: 738, tasks: 122 },
+      "Дмитриенко Дарья": { calls: 0, tasks: 97 },
+      "Федорцова Карина": { calls: 0, tasks: 480 },
+      "Лыкова Татьяна": { calls: 4, tasks: 69 },
+      "Брилиантов Антон": { calls: 113, tasks: 83 },
+      "Крючкова Полина": { calls: 0, tasks: 32 },
+      "Плюснина Дарья": { calls: 0, tasks: 94 }
     }
   }
 };
 
 let slides = buildSlides(snapshot);
 let sourceNote = "Показан сохранённый срез.";
+let index = 0;
+let motion = "next";
 
 const stage = document.getElementById("stage");
-const route = document.getElementById("route");
+const garland = document.getElementById("garland");
 const counter = document.getElementById("counter");
 const source = document.getElementById("source");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
-
-let index = 0;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function fmt(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -93,193 +182,197 @@ function weekLabel(n) {
   return `${n}-я неделя`;
 }
 
+function rosterPeople(people, format) {
+  return ROSTER_LIST
+    .filter((name) => people && people[name])
+    .sort((a, b) => a.localeCompare(b, "ru"))
+    .map((name) => [name, format(people[name])]);
+}
+
+function personalCards(data) {
+  return ROSTER_LIST.slice().sort((a, b) => a.localeCompare(b, "ru")).map((name) => {
+    const bits = [];
+    const add = (label, value, format) => {
+      if (value) bits.push(`${label}: ${format(value)}`);
+    };
+    add("Магнит", data.magnet.people[name], points);
+    add("аптеки", data.apteka.people[name], pharmacies);
+    add("Лента", data.lenta.people[name], points);
+    add("Метро", data.metro.people[name], points);
+    add("Рамен", data.ramen.people[name], points);
+    add("Фасоль", data.fasol.people[name], points);
+    add("фасады", data.facade.people[name], points);
+    add("шелфбаннеры", data.shelf.people[name], points);
+    add("ДО", data.extra.people[name], points);
+    add("сервис", data.service.people[name], requests);
+    const call = data.calls.people[name];
+    if (call && call.calls) bits.push(callsWord(call.calls));
+    if (call && call.tasks) bits.push(tasksWord(call.tasks));
+    return [name, bits.join(" · ") || "своих закрытых цифр в этом срезе нет"];
+  });
+}
+
 function buildSlides(data) {
   data = { ...data, calls: data.calls || snapshot.calls };
   const w = data.weekly;
   const weekTail = `Неделя 52: факт ${fmt(w.week52)}. Неделя 53: факт ${fmt(w.week53)}.`;
   return [
     {
-      stop: "Посадка",
-      kicker: "Остановка 1",
-      title: "Маршрутный лист 2026",
-      lead: "НПК ЭДТЕХ СОЛЮШНС, проектный отдел. Год закрыт выездами и точками. Дальше — остановки по сетям и работам. На каждой остановке видны люди, которые вели эти точки.",
-      note: "Считаем календарный 2026."
+      tone: "gold",
+      kicker: "НПК ЭДТЕХ СОЛЮШНС · проектный отдел",
+      title: "Итоги года 2026",
+      hero: null,
+      lead: "Ёлка уже горит, а мы открываем год по одной карточке. Здесь только календарный 2026 и свои закрытые результаты.",
+      note: "Дальше — цифры отдела и имена менеджеров текущего списка."
     },
     {
-      stop: "Весь рейс",
-      kicker: "Остановка 2 · недельный свод",
-      title: `${fmt(w.fact)} выходов`,
+      tone: "pine",
+      kicker: "Недельный свод",
+      title: "Год в цифрах",
+      hero: w.fact,
       lead: `За 2026 год в недельном своде запланировали ${fmt(w.plan)} выхода и сделали ${fmt(w.fact)}. Принято ${fmt(w.accepted)} фотоотчётов.`,
       nums: [
-        [fmt(w.plan), "план выходов"],
-        [fmt(w.fact), "фактические выходы"],
-        [fmt(w.accepted), "фотоотчёты приняты"]
+        [w.plan, "план выходов"],
+        [w.fact, "фактические выходы"],
+        [w.accepted, "фотоотчёты приняты"]
       ],
-      note: `Это свод недель 2026 года. Монтаж Магнита ДП/ПЧ в этот свод не входит и показан на своей остановке. ${weekTail}`
+      note: `Это свод недель 2026 года. Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
     },
     {
-      stop: "Пик",
-      kicker: "Остановка 3",
+      tone: "berry",
+      kicker: "Недельный свод",
       title: weekLabel(w.peakWeek),
-      lead: `Самый плотный участок года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов.`,
-      nums: [[fmt(w.peakFact), "выходов за неделю"]],
+      hero: w.peakFact,
+      lead: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов.`,
+      nums: [[w.peakFact, "выходов за неделю"]],
       note: "Цифра из недельного свода 2026."
     },
     {
-      stop: "Магнит",
-      kicker: "Остановка 4",
-      title: points(data.magnet.total),
-      lead: "В 2026 году на Магните сданы точки, у которых и старт монтажа, и приёмка пришлись на этот год.",
-      people: [
-        ["Ивашнева Анастасия", points(data.magnet.people["Ивашнева Анастасия"])],
-        ["Казак Светлана", points(data.magnet.people["Казак Светлана"])],
-        ["Муха Екатерина", points(data.magnet.people["Муха Екатерина"])]
-      ],
-      note: "Старты 2025 года в этот итог не входят."
+      tone: "gold",
+      kicker: "Точки 2026",
+      title: "Магнит",
+      hero: data.magnet.total,
+      lead: "Сданы точки, у которых и старт монтажа, и приёмка пришлись на 2026 год.",
+      people: rosterPeople(data.magnet.people, points),
+      note: "Старты 2025 года в этот итог не входят. У каждого своя цифра, без общего зачёта."
     },
     {
-      stop: "Аптеки",
-      kicker: "Остановка 5",
-      title: pharmacies(data.apteka.total),
+      tone: "pine",
+      kicker: "Точки 2026",
+      title: "Аптеки",
+      hero: data.apteka.total,
       lead: "Сданы аптеки Магнита со стартом и приёмкой в 2026 году.",
-      people: [
-        ["Майшева София", pharmacies(data.apteka.people["Майшева София"])],
-        ["Ивашнева Анастасия", pharmacies(data.apteka.people["Ивашнева Анастасия"])],
-        ["Казак Светлана", pharmacies(data.apteka.people["Казак Светлана"])]
-      ]
+      people: rosterPeople(data.apteka.people, pharmacies)
     },
     {
-      stop: "Лента",
-      kicker: "Остановка 6",
-      title: points(data.lenta.total),
+      tone: "ice",
+      kicker: "Точки 2026",
+      title: "Лента",
+      hero: data.lenta.total,
       lead: `У точек Ленты старт и дата приёмки стоят в 2026 году. Среди них ${fmt(data.lenta.gm)} гипермаркетов и ${fmt(data.lenta.sm)} супермаркетов.`,
       nums: [
-        [fmt(data.lenta.gm), "ГМ"],
-        [fmt(data.lenta.sm), "СМ"]
+        [data.lenta.gm, "ГМ"],
+        [data.lenta.sm, "СМ"]
       ],
-      people: [
-        ["Казак Светлана", points(data.lenta.people["Казак Светлана"])],
-        ["Оруджев Никита", points(data.lenta.people["Оруджев Никита"])],
-        ["Майшева София", points(data.lenta.people["Майшева София"])]
-      ]
+      people: rosterPeople(data.lenta.people, points)
     },
     {
-      stop: "Метро и Рамен",
-      kicker: "Остановка 7",
-      title: `${fmt(data.metro.total)} и ${fmt(data.ramen.total)}`,
+      tone: "berry",
+      kicker: "Точки 2026",
+      title: "Метро и Рамен",
+      hero: null,
       lead: `На Метро приняты ${points(data.metro.total)} со стартом и приёмкой в 2026 году. На Магнит-Рамен приняты ${points(data.ramen.total)} с датой приёмки в 2026 году.`,
       nums: [
-        [fmt(data.metro.total), "Метро"],
-        [fmt(data.ramen.total), "Рамен"]
+        [data.metro.total, "Метро"],
+        [data.ramen.total, "Рамен"]
       ],
-      people: [
-        ["Ивашнева Анастасия", `Метро, ${points(data.metro.people["Ивашнева Анастасия"])}`],
-        ["Казак Светлана", `Рамен, ${points(data.ramen.people["Казак Светлана"])}`],
-        ["Муха Екатерина", `Рамен, ${points(data.ramen.people["Муха Екатерина"])}`]
-      ],
+      people: rosterPeople(data.metro.people, (n) => `Метро, ${points(n)}`).concat(
+        rosterPeople(data.ramen.people, (n) => `Рамен, ${points(n)}`)
+      ),
       note: "Точку без даты старта и точку без даты приёмки в итог года не ставили."
     },
     {
-      stop: "Фасоль",
-      kicker: "Остановка 8",
-      title: points(data.fasol.total),
+      tone: "gold",
+      kicker: "Точки 2026",
+      title: "Фасоль",
+      hero: data.fasol.total,
       lead: "Приняты точки Фасоли, у которых старт и приёмка относятся к 2026 году.",
-      people: [
-        ["Муха Екатерина", points(data.fasol.people["Муха Екатерина"])],
-        ["Казак Светлана", points(data.fasol.people["Казак Светлана"])],
-        ["Носонович Михаил", points(data.fasol.people["Носонович Михаил"])]
-      ]
+      people: rosterPeople(data.fasol.people, points)
     },
     {
-      stop: "Фасады",
-      kicker: "Остановка 9",
-      title: points(data.facade.total),
+      tone: "pine",
+      kicker: "Точки 2026",
+      title: "Фасады",
+      hero: data.facade.total,
       lead: "Приняты фасадные точки Магнита с датой монтажа и датой приёмки в 2026 году.",
-      people: [
-        ["Ивашнева Анастасия", points(data.facade.people["Ивашнева Анастасия"])],
-        ["Большанина Людмила", points(data.facade.people["Большанина Людмила"])],
-        ["Оруджев Никита", points(data.facade.people["Оруджев Никита"])]
-      ],
+      people: rosterPeople(data.facade.people, points),
       note: "Принятые точки без даты приёмки в итог года не входят."
     },
     {
-      stop: "Зал и касса",
-      kicker: "Остановка 10",
-      title: `${fmt(data.shelf.total)} и ${fmt(data.extra.total)}`,
+      tone: "ice",
+      kicker: "Точки 2026",
+      title: "Зал и касса",
+      hero: null,
       lead: "Приняты шелфбаннеры и точки ДО ДП ПЧ, закрытые в 2026 году.",
       nums: [
-        [fmt(data.shelf.total), "шелфбаннеры"],
-        [fmt(data.extra.total), "ДО ДП ПЧ"]
+        [data.shelf.total, "шелфбаннеры"],
+        [data.extra.total, "ДО ДП ПЧ"]
       ],
-      people: [
-        ["Большанина Людмила", `шелфбаннеры, ${points(data.shelf.people["Большанина Людмила"])}`],
-        ["Казак Светлана", `шелфбаннеры, ${points(data.shelf.people["Казак Светлана"])}`],
-        ["Пузикова Ева", `ДО, ${points(data.extra.people["Пузикова Ева"])}`]
-      ]
+      people: rosterPeople(data.shelf.people, (n) => `шелфбаннеры, ${points(n)}`).concat(
+        rosterPeople(data.extra.people, (n) => `ДО, ${points(n)}`)
+      )
     },
     {
-      stop: "Сервис",
-      kicker: "Остановка 11 · сверка с Магнитом",
-      title: `${fmt(data.service.resolved)} решено`,
+      tone: "berry",
+      kicker: "Сверка с Магнитом",
+      title: "Сервис",
+      hero: data.service.resolved,
       lead: `В сверке с Магнитом в 2026 году созданы ${requests(data.service.created)}. С датой закрытия в 2026 решена ${requests(data.service.resolved)}.`,
       nums: [
-        [fmt(data.service.created), "созданы в 2026"],
-        [fmt(data.service.resolved), "решены в 2026"]
+        [data.service.created, "созданы в 2026"],
+        [data.service.resolved, "решены в 2026"]
       ],
-      people: [
-        ["Майшева София", requests(data.service.people["Майшева София"])],
-        ["Гончарова Диана", requests(data.service.people["Гончарова Диана"])],
-        ["Заворотных Мария", requests(data.service.people["Заворотных Мария"])],
-        ["Федорцова Карина", requests(data.service.people["Федорцова Карина"])],
-        ["Грачев Евгений", requests(data.service.people["Грачев Евгений"])],
-        ["Рубцов Егор", requests(data.service.people["Рубцов Егор"])]
-      ],
-      note: "На маршруте только сверка с Магнитом. Строки без даты создания или закрытия в итог года не вошли."
+      people: rosterPeople(data.service.people, requests),
+      note: "Показана только сверка с Магнитом. Строки без даты создания или закрытия в итог года не вошли."
     },
     {
-      stop: "Связь",
-      kicker: "Остановка 12 · таблица звонков и задач",
-      title: `${fmt(data.calls.successful)} звонков`,
-      lead: `За месяцы 2026 года в справочнике звонков у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков и ${fmt(data.calls.tasksDone)} выполненных задач. Это другой источник, не фотоотчёты первой таблицы.`,
+      tone: "gold",
+      kicker: "Таблица звонков и задач",
+      title: "Связь",
+      hero: data.calls.successful,
+      lead: `За месяцы 2026 года у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков и ${fmt(data.calls.tasksDone)} выполненных задач. Это другой источник, не фотоотчёты первой таблицы.`,
       nums: [
-        [fmt(data.calls.incoming), "входящие успешные"],
-        [fmt(data.calls.outgoing), "исходящие успешные"],
-        [fmt(data.calls.tasksDone), "задачи выполнены"]
+        [data.calls.incoming, "входящие успешные"],
+        [data.calls.outgoing, "исходящие успешные"],
+        [data.calls.tasksDone, "задачи выполнены"]
       ],
-      people: [
-        ["Казак Светлана", `${callsWord(data.calls.people["Казак Светлана"].calls)}, ${tasksWord(data.calls.people["Казак Светлана"].tasks)}`],
-        ["Большанина Людмила", `${callsWord(data.calls.people["Большанина Людмила"].calls)}, ${tasksWord(data.calls.people["Большанина Людмила"].tasks)}`],
-        ["Заворотных Мария", `${callsWord(data.calls.people["Заворотных Мария"].calls)}, ${tasksWord(data.calls.people["Заворотных Мария"].tasks)}`],
-        ["Майшева София", `${callsWord(data.calls.people["Майшева София"].calls)}, ${tasksWord(data.calls.people["Майшева София"].tasks)}`]
-      ],
-      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря. На остановке названы менеджеры текущего списка."
+      people: ROSTER_LIST
+        .filter((name) => data.calls.people[name] && (data.calls.people[name].calls || data.calls.people[name].tasks))
+        .sort((a, b) => a.localeCompare(b, "ru"))
+        .map((name) => {
+          const item = data.calls.people[name];
+          const bits = [];
+          if (item.calls) bits.push(callsWord(item.calls));
+          if (item.tasks) bits.push(tasksWord(item.tasks));
+          return [name, bits.join(", ")];
+        }),
+      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
     },
     {
-      stop: "Свои линии",
-      kicker: "Остановка 13",
-      title: "У каждого свой участок",
-      lead: "Это не общий зачёт. Ниже — линии, которые в 2026 году видны по закрытым точкам и заявкам.",
-      people: [
-        ["Ивашнева Анастасия", "Магнит, аптеки, Метро, фасады"],
-        ["Казак Светлана", "Магнит, Лента, Фасоль, Рамен"],
-        ["Муха Екатерина", "Фасоль и Магнит"],
-        ["Майшева София", "аптеки и сервис"],
-        ["Гончарова Диана", "сервис"],
-        ["Большанина Людмила", "шелфбаннеры и фасады"],
-        ["Пузикова Ева", "ДО ДП ПЧ"],
-        ["Оруджев Никита", "фасады и Лента"],
-        ["Носонович Михаил", "Фасоль и ДО"],
-        ["Коноверова Алиса", `ДО, ${points(data.extra.people["Коноверова Алиса"])}`],
-        ["Плюснина Дарья", `сервис, ${requests(data.service.people["Плюснина Дарья"])}`],
-        ["Симаков Вячеслав", `сервис, ${requests(data.service.people["Симаков Вячеслав"])}`]
-      ]
+      tone: "pine",
+      kicker: "Текущий список",
+      title: "Свои цифры",
+      hero: null,
+      lead: "Это не общий зачёт. У каждого менеджера — только свои закрытые точки, заявки и задачи 2026 года.",
+      people: personalCards(data)
     },
     {
-      stop: "Конечная",
-      kicker: "Остановка 14",
-      title: "Смена закрыта",
-      lead: "Спасибо проектному отделу. Год сложился из точек, выездов и людей, которые доводили свою линию до приёмки.",
-      note: "Маршрутный лист 2026."
+      tone: "berry",
+      kicker: "Финал",
+      title: "С Новым годом",
+      hero: null,
+      lead: "Спасибо проектному отделу. Год сложился из точек, выездов и людей, которые доводили свою работу до закрытия.",
+      note: "НПК ЭДТЕХ СОЛЮШНС · итоги 2026"
     }
   ];
 }
@@ -396,10 +489,10 @@ function countProject(rows, spec) {
   return { total, people, extraCount };
 }
 
-function pick(people, names) {
+function rosterOnly(people) {
   const out = {};
-  names.forEach((name) => {
-    out[name] = people[name] || 0;
+  ROSTER_LIST.forEach((name) => {
+    if (people[name]) out[name] = people[name];
   });
   return out;
 }
@@ -472,9 +565,7 @@ function sheetUrl(name, sheetId = SHEET_ID) {
 }
 
 function canonCallName(value) {
-  const text = String(value || "").trim();
-  if (text === "Егор Рубцов") return "Рубцов Егор";
-  return normName(text);
+  return normName(value);
 }
 
 function readCalls(rows) {
@@ -502,12 +593,7 @@ function readCalls(rows) {
     people[name].tasks += taskCount;
   });
   if (months.size < 12) throw new Error("В справочнике звонков нет всех месяцев 2026");
-  const shown = ["Казак Светлана", "Большанина Людмила", "Заворотных Мария", "Майшева София"];
-  const picked = {};
-  shown.forEach((name) => {
-    picked[name] = people[name] || { calls: 0, tasks: 0 };
-  });
-  return { successful, incoming, outgoing, tasksDone, people: picked };
+  return { successful, incoming, outgoing, tasksDone, people };
 }
 
 async function loadSheet(name, sheetId = SHEET_ID) {
@@ -565,57 +651,77 @@ async function loadLiveSlice() {
   if (callRows.length < 3) throw new Error("Пустой справочник звонков");
   return {
     weekly: readWeekly(sheets.weekly),
-    magnet: { total: magnet.total, people: pick(magnet.people, ["Ивашнева Анастасия", "Казак Светлана", "Муха Екатерина"]) },
-    apteka: { total: apteka.total, people: pick(apteka.people, ["Майшева София", "Ивашнева Анастасия", "Казак Светлана"]) },
+    magnet: { total: magnet.total, people: rosterOnly(magnet.people) },
+    apteka: { total: apteka.total, people: rosterOnly(apteka.people) },
     lenta: {
       total: lenta.total,
       gm: lenta.extraCount["ГМ"] || 0,
       sm: lenta.extraCount["СМ"] || 0,
-      people: pick(lenta.people, ["Казак Светлана", "Оруджев Никита", "Майшева София"])
+      people: rosterOnly(lenta.people)
     },
-    metro: { total: metro.total, people: pick(metro.people, ["Ивашнева Анастасия"]) },
-    ramen: { total: ramen.total, people: pick(ramen.people, ["Казак Светлана", "Муха Екатерина"]) },
-    fasol: { total: fasol.total, people: pick(fasol.people, ["Муха Екатерина", "Казак Светлана", "Носонович Михаил"]) },
-    facade: { total: facade.total, people: pick(facade.people, ["Ивашнева Анастасия", "Большанина Людмила", "Оруджев Никита"]) },
-    shelf: { total: shelf.total, people: pick(shelf.people, ["Большанина Людмила", "Казак Светлана"]) },
-    extra: { total: extra.total, people: pick(extra.people, ["Пузикова Ева", "Коноверова Алиса"]) },
+    metro: { total: metro.total, people: rosterOnly(metro.people) },
+    ramen: { total: ramen.total, people: rosterOnly(ramen.people) },
+    fasol: { total: fasol.total, people: rosterOnly(fasol.people) },
+    facade: { total: facade.total, people: rosterOnly(facade.people) },
+    shelf: { total: shelf.total, people: rosterOnly(shelf.people) },
+    extra: { total: extra.total, people: rosterOnly(extra.people) },
     service: {
       created: service.created,
       resolved: service.resolved,
-      people: pick(service.people, [
-        "Майшева София", "Гончарова Диана", "Заворотных Мария", "Федорцова Карина",
-        "Грачев Евгений", "Рубцов Егор",         "Плюснина Дарья", "Симаков Вячеслав"
-      ])
+      people: rosterOnly(service.people)
     },
     calls: readCalls(callRows)
   };
 }
 
-function renderRoute() {
-  route.innerHTML = "";
+function renderGarland() {
+  garland.innerHTML = "";
   slides.forEach((slide, i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = slide.stop;
+    button.dataset.tone = slide.tone;
+    button.title = slide.title;
+    button.setAttribute("aria-label", slide.title);
     button.setAttribute("aria-current", i === index ? "true" : "false");
+    if (i <= index) button.classList.add("is-lit");
     button.addEventListener("click", () => go(i));
-    route.appendChild(button);
+    garland.appendChild(button);
+  });
+}
+
+function animateCounts(root) {
+  if (reduceMotion) return;
+  root.querySelectorAll("[data-count]").forEach((node) => {
+    const target = Number(node.dataset.count);
+    if (!Number.isFinite(target)) return;
+    const start = performance.now();
+    const duration = 700;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      node.textContent = fmt(Math.round(target * eased));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    node.textContent = "0";
+    requestAnimationFrame(tick);
   });
 }
 
 function render() {
   const slide = slides[index];
-  const nums = (slide.nums || []).map(([value, label]) =>
-    `<div class="num"><b>${value}</b><span>${label}</span></div>`
+  const nums = (slide.nums || []).map(([value, label], i) =>
+    `<div class="num" style="animation-delay:${0.04 * i}s"><b data-count="${value}">${fmt(value)}</b><span>${label}</span></div>`
   ).join("");
-  const people = (slide.people || []).map(([name, detail]) =>
-    `<div class="person"><b>${name}</b><span>${detail}</span></div>`
+  const people = (slide.people || []).map(([name, detail], i) =>
+    `<div class="person" style="animation-delay:${0.03 * i}s"><b>${name}</b><span>${detail}</span></div>`
   ).join("");
+  const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
   stage.innerHTML = `
-    <article class="slide" data-stop="${slide.stop}">
+    <article class="card enter-${motion}" data-card="${slide.title}">
       <p class="kicker">${slide.kicker}</p>
       <h1>${slide.title}</h1>
+      ${hero}
       <p class="lead">${slide.lead}</p>
       ${nums ? `<div class="nums">${nums}</div>` : ""}
       ${people ? `<div class="people">${people}</div>` : ""}
@@ -626,11 +732,14 @@ function render() {
   source.textContent = sourceNote;
   prev.disabled = index === 0;
   next.disabled = index === slides.length - 1;
-  renderRoute();
+  renderGarland();
+  animateCounts(stage);
 }
 
 function go(nextIndex) {
-  index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+  const bounded = Math.max(0, Math.min(slides.length - 1, nextIndex));
+  motion = bounded < index ? "prev" : "next";
+  index = bounded;
   render();
 }
 
@@ -645,11 +754,43 @@ function readStoredSlice() {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed || !parsed.weekly || !parsed.magnet || !parsed.service) return null;
+    if (!parsed || !parsed.weekly || !parsed.magnet || !parsed.service || !parsed.calls) return null;
     return parsed;
   } catch (error) {
     return null;
   }
+}
+
+function startSnow() {
+  const canvas = document.getElementById("snow");
+  if (!canvas || reduceMotion) return;
+  const ctx = canvas.getContext("2d");
+  const flakes = Array.from({ length: 70 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1 + Math.random() * 2.2,
+    s: 0.3 + Math.random() * 0.8
+  }));
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener("resize", resize);
+  const draw = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(255,255,255,.78)";
+    flakes.forEach((flake) => {
+      flake.y += flake.s / canvas.height * 8;
+      flake.x += Math.sin(flake.y * 12) * 0.0008;
+      if (flake.y > 1) flake.y = -0.02;
+      ctx.beginPath();
+      ctx.arc(flake.x * canvas.width, flake.y * canvas.height, flake.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  };
+  draw();
 }
 
 prev.addEventListener("click", () => go(index - 1));
@@ -680,6 +821,7 @@ stage.addEventListener("touchend", (event) => {
   touchX = null;
 }, { passive: true });
 
+startSnow();
 const stored = readStoredSlice();
 applySlice(stored || snapshot, stored ? "Показан последний сохранённый срез. Проверяю сводные таблицы…" : "Показан сохранённый срез. Проверяю сводные таблицы…");
 stage.focus();

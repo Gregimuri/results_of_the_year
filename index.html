@@ -3,29 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Маршрутный лист 2026 — НПК ЭДТЕХ СОЛЮШНС</title>
+  <title>Итоги года 2026 — НПК ЭДТЕХ СОЛЮШНС</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="snow" aria-hidden="true"></div>
-  <div class="lights" aria-hidden="true"></div>
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
 
   <header class="top">
     <div>
       <p class="brand">НПК ЭДТЕХ СОЛЮШНС</p>
-      <p class="sheet-name">Маршрутный лист 2026</p>
+      <p class="sheet-name">Итоги года 2026</p>
       <p class="source" id="source">Сохранённый срез. Проверяю сводные таблицы…</p>
     </div>
     <p class="counter" id="counter">1 / 14</p>
   </header>
 
-  <nav class="route" id="route" aria-label="Остановки маршрута"></nav>
+  <nav class="garland" id="garland" aria-label="Карточки итогов"></nav>
 
   <main class="stage" id="stage" tabindex="0"></main>
 
   <footer class="bar">
     <button type="button" id="prev">Назад</button>
-    <p class="hint">Стрелки, пробел или кнопки листают остановки</p>
+    <p class="hint">Листайте стрелками, пробелом или свайпом</p>
     <button type="button" id="next">Дальше</button>
   </footer>
 
