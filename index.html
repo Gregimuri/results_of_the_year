@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Маршрутный лист 2026 — проектный отдел</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+  <div class="lights" aria-hidden="true"></div>
+
+  <header class="top">
+    <div>
+      <p class="brand">Проектный отдел</p>
+      <p class="sheet-name">Маршрутный лист 2026</p>
+    </div>
+    <p class="counter" id="counter">1 / 13</p>
+  </header>
+
+  <nav class="route" id="route" aria-label="Остановки маршрута"></nav>
+
+  <main class="stage" id="stage" tabindex="0"></main>
+
+  <footer class="bar">
+    <button type="button" id="prev">Назад</button>
+    <p class="hint">Стрелки, пробел или кнопки листают остановки</p>
+    <button type="button" id="next">Дальше</button>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
