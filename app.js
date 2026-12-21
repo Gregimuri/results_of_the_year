@@ -1,4 +1,5 @@
 const SHEET_ID = "1VFA_-Uhx8lXfKsE2Aoj6H3WfqrVZBv4Vlwmvs5y1LIs";
+const CALLS_SHEET_ID = "1FNv6xdGNAtkAFWt36SqQ3dXAZh4FAvF6_RZj6qgQnuA";
 const STORE_KEY = "marshrut-2026-slice";
 
 const ROSTER = new Set([
@@ -43,6 +44,18 @@ const snapshot = {
       "Федорцова Карина": 300, "Грачев Евгений": 106, "Рубцов Егор": 86,
       "Плюснина Дарья": 61, "Симаков Вячеслав": 75
     }
+  },
+  calls: {
+    successful: 15516,
+    incoming: 7098,
+    outgoing: 8418,
+    tasksDone: 12099,
+    people: {
+      "Казак Светлана": { calls: 3007, tasks: 1046 },
+      "Большанина Людмила": { calls: 2842, tasks: 651 },
+      "Заворотных Мария": { calls: 1733, tasks: 1118 },
+      "Майшева София": { calls: 1498, tasks: 1815 }
+    }
   }
 };
 
@@ -73,12 +86,15 @@ function plural(n, one, few, many) {
 function points(n) { return plural(n, "точка", "точки", "точек"); }
 function pharmacies(n) { return plural(n, "аптека", "аптеки", "аптек"); }
 function requests(n) { return plural(n, "заявка", "заявки", "заявок"); }
+function callsWord(n) { return plural(n, "звонок", "звонка", "звонков"); }
+function tasksWord(n) { return plural(n, "задача", "задачи", "задач"); }
 
 function weekLabel(n) {
   return `${n}-я неделя`;
 }
 
 function buildSlides(data) {
+  data = { ...data, calls: data.calls || snapshot.calls };
   const w = data.weekly;
   const weekTail = `Неделя 52: факт ${fmt(w.week52)}. Неделя 53: факт ${fmt(w.week53)}.`;
   return [
@@ -221,8 +237,26 @@ function buildSlides(data) {
       note: "На маршруте только сверка с Магнитом. Строки без даты создания или закрытия в итог года не вошли."
     },
     {
+      stop: "Связь",
+      kicker: "Остановка 12 · таблица звонков и задач",
+      title: `${fmt(data.calls.successful)} звонков`,
+      lead: `За месяцы 2026 года в справочнике звонков у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков и ${fmt(data.calls.tasksDone)} выполненных задач. Это другой источник, не фотоотчёты первой таблицы.`,
+      nums: [
+        [fmt(data.calls.incoming), "входящие успешные"],
+        [fmt(data.calls.outgoing), "исходящие успешные"],
+        [fmt(data.calls.tasksDone), "задачи выполнены"]
+      ],
+      people: [
+        ["Казак Светлана", `${callsWord(data.calls.people["Казак Светлана"].calls)}, ${tasksWord(data.calls.people["Казак Светлана"].tasks)}`],
+        ["Большанина Людмила", `${callsWord(data.calls.people["Большанина Людмила"].calls)}, ${tasksWord(data.calls.people["Большанина Людмила"].tasks)}`],
+        ["Заворотных Мария", `${callsWord(data.calls.people["Заворотных Мария"].calls)}, ${tasksWord(data.calls.people["Заворотных Мария"].tasks)}`],
+        ["Майшева София", `${callsWord(data.calls.people["Майшева София"].calls)}, ${tasksWord(data.calls.people["Майшева София"].tasks)}`]
+      ],
+      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря. На остановке названы менеджеры текущего списка."
+    },
+    {
       stop: "Свои линии",
-      kicker: "Остановка 12",
+      kicker: "Остановка 13",
       title: "У каждого свой участок",
       lead: "Это не общий зачёт. Ниже — линии, которые в 2026 году видны по закрытым точкам и заявкам.",
       people: [
@@ -242,7 +276,7 @@ function buildSlides(data) {
     },
     {
       stop: "Конечная",
-      kicker: "Остановка 13",
+      kicker: "Остановка 14",
       title: "Смена закрыта",
       lead: "Спасибо проектному отделу. Год сложился из точек, выездов и людей, которые доводили свою линию до приёмки.",
       note: "Маршрутный лист 2026."
@@ -433,12 +467,51 @@ function readService(rows) {
   return { created, resolved, people };
 }
 
-function sheetUrl(name) {
-  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`;
+function sheetUrl(name, sheetId = SHEET_ID) {
+  return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`;
 }
 
-async function loadSheet(name) {
-  const response = await fetch(sheetUrl(name), { cache: "no-store" });
+function canonCallName(value) {
+  const text = String(value || "").trim();
+  if (text === "Егор Рубцов") return "Рубцов Егор";
+  return normName(text);
+}
+
+function readCalls(rows) {
+  const people = {};
+  let successful = 0;
+  let incoming = 0;
+  let outgoing = 0;
+  let tasksDone = 0;
+  const months = new Set();
+  rows.forEach((row) => {
+    if (cell(row, 0).trim() !== "month") return;
+    const period = cell(row, 1).trim();
+    if (!period.endsWith("2026")) return;
+    months.add(period);
+    const name = canonCallName(cell(row, 2));
+    if (!ROSTER.has(name)) return;
+    const calls = num(cell(row, 3));
+    const taskCount = num(cell(row, 12));
+    successful += calls;
+    incoming += num(cell(row, 4));
+    outgoing += num(cell(row, 5));
+    tasksDone += taskCount;
+    if (!people[name]) people[name] = { calls: 0, tasks: 0 };
+    people[name].calls += calls;
+    people[name].tasks += taskCount;
+  });
+  if (months.size < 12) throw new Error("В справочнике звонков нет всех месяцев 2026");
+  const shown = ["Казак Светлана", "Большанина Людмила", "Заворотных Мария", "Майшева София"];
+  const picked = {};
+  shown.forEach((name) => {
+    picked[name] = people[name] || { calls: 0, tasks: 0 };
+  });
+  return { successful, incoming, outgoing, tasksDone, people: picked };
+}
+
+async function loadSheet(name, sheetId = SHEET_ID) {
+  const response = await fetch(sheetUrl(name, sheetId), { cache: "no-store" });
   if (!response.ok) throw new Error(`Таблица ответила ${response.status}`);
   const text = await response.text();
   if (!text || text.includes("<html")) throw new Error("Таблица вернула не CSV");
@@ -488,6 +561,8 @@ async function loadLiveSlice() {
     start: "Дата Монтажа", accept: "Дата приемки ФО", manager: "Менеджер"
   });
   const service = readService(sheets.service);
+  const callRows = await loadSheet("СПРАВОЧНИК", CALLS_SHEET_ID);
+  if (callRows.length < 3) throw new Error("Пустой справочник звонков");
   return {
     weekly: readWeekly(sheets.weekly),
     magnet: { total: magnet.total, people: pick(magnet.people, ["Ивашнева Анастасия", "Казак Светлана", "Муха Екатерина"]) },
@@ -509,9 +584,10 @@ async function loadLiveSlice() {
       resolved: service.resolved,
       people: pick(service.people, [
         "Майшева София", "Гончарова Диана", "Заворотных Мария", "Федорцова Карина",
-        "Грачев Евгений", "Рубцов Егор", "Плюснина Дарья", "Симаков Вячеслав"
+        "Грачев Евгений", "Рубцов Егор",         "Плюснина Дарья", "Симаков Вячеслав"
       ])
-    }
+    },
+    calls: readCalls(callRows)
   };
 }
 
@@ -605,12 +681,12 @@ stage.addEventListener("touchend", (event) => {
 }, { passive: true });
 
 const stored = readStoredSlice();
-applySlice(stored || snapshot, stored ? "Показан последний сохранённый срез. Проверяю сводную таблицу…" : "Показан сохранённый срез. Проверяю сводную таблицу…");
+applySlice(stored || snapshot, stored ? "Показан последний сохранённый срез. Проверяю сводные таблицы…" : "Показан сохранённый срез. Проверяю сводные таблицы…");
 stage.focus();
 
 loadLiveSlice().then((live) => {
   localStorage.setItem(STORE_KEY, JSON.stringify(live));
-  applySlice(live, "Цифры обновлены из сводной таблицы.");
+  applySlice(live, "Цифры обновлены из сводных таблиц.");
 }).catch(() => {
   const fallback = readStoredSlice() || snapshot;
   applySlice(fallback, "Таблица недоступна. Показан последний сохранённый срез.");
