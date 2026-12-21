@@ -203,6 +203,9 @@ html, body {
   box-shadow: 0 30px 80px rgba(0, 0, 0, .35), 0 0 42px rgba(240, 195, 106, .12);
 }
 
+.card.is-chart h1 { font-size: clamp(28px, 4.2vw, 48px); }
+.card.is-chart .lead { font-size: clamp(16px, 1.7vw, 22px); }
+
 .card.is-award .lead {
   font-family: Unbounded, Manrope, sans-serif;
   color: #fff4df;
@@ -286,6 +289,87 @@ h1 {
   line-height: 1.45;
 }
 
+.chart {
+  padding: 18px 16px 12px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(240, 195, 106, .1), transparent 42%),
+    rgba(255, 255, 255, .03);
+  box-shadow: inset 0 0 28px rgba(240, 195, 106, .06);
+}
+
+.chart-plot {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: min(36vh, 300px);
+  min-height: 190px;
+}
+
+.chart-months .chart-plot { gap: 10px; }
+
+.chart-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  animation: rise .55s ease both;
+}
+
+.chart-track {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chart-bar {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 34px;
+  min-height: 0;
+  border-radius: 12px 12px 5px 5px;
+  background: linear-gradient(180deg, #ffe1a0, #1f7a57 72%, #14563c);
+  box-shadow: 0 0 14px rgba(240, 195, 106, .28);
+}
+
+.chart-col.is-peak .chart-bar {
+  background: linear-gradient(180deg, #fff4cf, #f0c36a 46%, #d4534a);
+  box-shadow: 0 0 18px rgba(240, 195, 106, .55);
+}
+
+.chart-value {
+  min-height: 16px;
+  margin-bottom: 4px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.chart-months .chart-value { font-size: clamp(11px, 1.2vw, 15px); }
+
+.chart-label {
+  min-height: 16px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+}
+
+.chart-months .chart-label { font-size: clamp(12px, 1.3vw, 16px); color: #f3e7d6; }
+
+.chart-weeks .chart-label { font-size: 10px; }
+
 .bar { padding-bottom: 18px; }
 
 .bar button {
@@ -341,9 +425,13 @@ h1 {
   .hint { display: none; }
   h1 { max-width: none; }
   .ornament { display: none; }
+  .chart-plot { height: 180px; min-height: 160px; gap: 2px; }
+  .chart-months .chart-plot { gap: 4px; }
+  .chart-months .chart-value, .chart-months .chart-label { font-size: 10px; }
+  .chart-weeks .chart-value { font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .num, .person, .glow, .garland button, .ornament, .bar button { animation: none !important; transition: none; }
+  .card, .num, .person, .chart-col, .glow, .garland button, .ornament, .bar button { animation: none !important; transition: none; }
   .snow, .spark { display: none; }
 }

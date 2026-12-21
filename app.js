@@ -28,7 +28,12 @@ const SHEETS = {
 };
 
 const snapshot = {
-  weekly: { plan: 11173, fact: 10814, accepted: 9808, peakWeek: 51, peakFact: 519, week52: 4, week53: 3 },
+  weekly: {
+    year: 2026,
+    plan: 11173, fact: 10814, accepted: 9808, peakWeek: 51, peakFact: 519, week52: 4, week53: 3,
+    facts: [0, 4, 32, 61, 46, 70, 91, 67, 71, 85, 58, 40, 27, 14, 32, 102, 179, 197, 156, 173, 197, 165, 117, 133, 172, 228, 244, 355, 272, 186, 153, 222, 271, 293, 405, 357, 377, 421, 421, 458, 371, 360, 180, 204, 180, 336, 445, 422, 432, 406, 519, 4, 3]
+  },
+  callMonths: { 1: 324, 2: 392, 3: 323, 4: 724, 5: 980, 6: 1448, 7: 1997, 8: 2045, 9: 2095, 10: 1822, 11: 2238, 12: 1128 },
   magnet: {
     total: 548,
     people: {
@@ -187,7 +192,7 @@ const snapshot = {
   }
 };
 
-let slides = buildSlides(snapshot);
+let slides = [];
 let sourceNote = "Показан сохранённый срез.";
 let index = 0;
 let motion = "next";
@@ -273,6 +278,55 @@ function awardSlide(tone, title, result, format, praise) {
       : praise
   };
 }
+
+const MONTH_SHORT = ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+
+function chartPeak(values) {
+  let peak = 0;
+  values.forEach((value) => {
+    if (value > peak) peak = value;
+  });
+  return peak;
+}
+
+function barChart(items, kind) {
+  const peak = chartPeak(items.map((item) => item.value));
+  const cols = items.map((item, i) => {
+    const height = peak ? Math.max(item.value ? 4 : 0, Math.round((item.value / peak) * 100)) : 0;
+    const peakClass = item.value === peak && peak > 0 ? " is-peak" : "";
+    const showValue = kind !== "weeks" || peakClass;
+    const showLabel = kind !== "weeks" || item.label === "1" || Number(item.label) % 5 === 0 || peakClass;
+    return `<div class="chart-col${peakClass}" style="animation-delay:${0.015 * i}s" title="${item.title}">
+      <span class="chart-value">${showValue ? fmt(item.value) : ""}</span>
+      <span class="chart-track"><span class="chart-bar" style="height:${height}%"></span></span>
+      <span class="chart-label">${showLabel ? item.label : ""}</span>
+    </div>`;
+  }).join("");
+  return `<div class="chart chart-${kind}" role="img" aria-label="${kind === "weeks" ? "Фактические выходы по неделям 2026 года" : "Значения по месяцам 2026 года"}"><div class="chart-plot">${cols}</div></div>`;
+}
+
+function weeklyChart(weekly) {
+  const facts = Array.isArray(weekly.facts) ? weekly.facts : snapshot.weekly.facts;
+  return barChart(facts.map((value, i) => ({
+    value,
+    label: String(i + 1),
+    title: `Неделя ${i + 1}: ${fmt(value)}`
+  })), "weeks");
+}
+
+function monthChart(months) {
+  return barChart(Array.from({ length: 12 }, (_, i) => {
+    const month = i + 1;
+    const value = Number((months && months[month]) || 0);
+    return {
+      value,
+      label: MONTH_SHORT[month],
+      title: `${MONTHS[month]}: ${fmt(value)}`
+    };
+  }), "months");
+}
+
+slides = buildSlides(snapshot);
 
 function nominationSlides(data) {
   const pointTotals = sumPeople([
@@ -364,6 +418,8 @@ function buildSlides(data) {
   data = {
     ...data,
     calls: rosterCalls(data.calls || snapshot.calls),
+    weekly: data.weekly && data.weekly.year === 2026 && Array.isArray(data.weekly.facts) ? data.weekly : snapshot.weekly,
+    callMonths: data.callMonths || snapshot.callMonths,
     pointMonths: data.pointMonths || snapshot.pointMonths,
     decemberPeople: data.decemberPeople || snapshot.decemberPeople,
     serviceSeptemberPeople: data.serviceSeptemberPeople || snapshot.serviceSeptemberPeople,
@@ -394,7 +450,9 @@ function buildSlides(data) {
         [w.fact, "фактические выходы"],
         [w.accepted, "фотоотчёты приняты"]
       ],
-      note: `Это свод недель 2026 года. Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
+      note: data.weeklySaved
+        ? `Показан сохранённый срез недель 2026 года: сейчас лист «Сводный отчет» открыт не на 2026 годе. Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
+        : `Это свод недель 2026 года. Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
     },
     {
       tone: "berry",
@@ -403,7 +461,20 @@ function buildSlides(data) {
       hero: w.peakFact,
       lead: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов. Вот это был ритм.`,
       nums: [[w.peakFact, "выходов за неделю"]],
-      note: "Цифра из недельного свода 2026."
+      note: data.weeklySaved
+        ? "Цифра из сохранённого среза недельного свода 2026."
+        : "Цифра из недельного свода 2026."
+    },
+    {
+      tone: "ice",
+      kicker: "Недельный свод",
+      title: "Ритм выходов",
+      hero: null,
+      lead: "Так отдел шёл по неделям 2026 года. Каждый столбик — фактические выходы одной недели.",
+      chart: weeklyChart(w),
+      note: w.year === 2026 && data.weeklySaved
+        ? "Источник: сохранённый срез недельного свода 2026, лист «Сводный отчет». Сейчас этот лист открыт не на 2026 годе, поэтому ритм взят из последнего сохранённого среза."
+        : "Источник: недельный свод 2026, лист «Сводный отчет», фактические выходы по неделям."
     },
     {
       tone: "gold",
@@ -486,6 +557,15 @@ function buildSlides(data) {
       people: rosterPeople(data.extra.people, points)
     },
     {
+      tone: "gold",
+      kicker: "Точки 2026",
+      title: "Точки по месяцам",
+      hero: null,
+      lead: "Закрытые точки календарного 2026 по месяцу приёмки. Сервис в этот ритм не входит.",
+      chart: monthChart(data.pointMonths),
+      note: "Источник: листы точек первой таблицы. В столбик месяца входят точки, у которых старт или монтаж и приёмка стоят в 2026 году."
+    },
+    {
       tone: "pine",
       kicker: "Сверка с Магнитом",
       title: "Сервис",
@@ -513,6 +593,15 @@ function buildSlides(data) {
         .sort((a, b) => a.localeCompare(b, "ru"))
         .map((name) => [name, callsWord(data.calls.people[name].calls)]),
       note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
+    },
+    {
+      tone: "pine",
+      kicker: "Таблица звонков и задач",
+      title: "Звонки по месяцам",
+      hero: null,
+      lead: "Успешные звонки менеджеров текущего списка по месяцам 2026 года. Это связь, не фотоотчёты.",
+      chart: monthChart(data.callMonths),
+      note: "Источник: лист «СПРАВОЧНИК» таблицы звонков и задач, месячные строки января–декабря 2026, только текущий список. Декабрь в выгрузке дошёл до 21 декабря."
     },
     {
       tone: "ice",
@@ -817,14 +906,21 @@ function readWeekly(rows) {
     if (!found) throw new Error(`Нет недели ${week}`);
     return found.index;
   };
+  let year = null;
+  rows.forEach((row) => {
+    const match = String(row[0] || "").trim().match(/^(202\d)/);
+    if (match) year = Number(match[1]);
+  });
   return {
+    year,
     plan: num(plan[totalIndex]),
     fact: num(fact[totalIndex]),
     accepted: num(accepted[totalIndex]),
     peakWeek,
     peakFact,
     week52: num(fact[weekIndex(52)]),
-    week53: num(fact[weekIndex(53)])
+    week53: num(fact[weekIndex(53)]),
+    facts: weeks.map(({ index }) => num(fact[index]))
   };
 }
 
@@ -875,6 +971,7 @@ function readCalls(rows) {
   let outgoing = 0;
   let tasksDone = 0;
   const months = new Set();
+  const callMonths = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0 };
   rows.forEach((row) => {
     if (cell(row, 0).trim() !== "month") return;
     const period = cell(row, 1).trim();
@@ -884,6 +981,9 @@ function readCalls(rows) {
     if (!ROSTER.has(name)) return;
     const calls = num(cell(row, 3));
     const taskCount = num(cell(row, 12));
+    const monthName = period.split(/\s+/)[0].toLowerCase();
+    const month = MONTHS.indexOf(monthName);
+    if (month > 0) callMonths[month] += calls;
     successful += calls;
     incoming += num(cell(row, 4));
     outgoing += num(cell(row, 5));
@@ -895,7 +995,7 @@ function readCalls(rows) {
     people[name].tasks += taskCount;
   });
   if (months.size < 12) throw new Error("В справочнике звонков нет всех месяцев 2026");
-  return { successful, incoming, outgoing, tasksDone, people };
+  return { successful, incoming, outgoing, tasksDone, people, months: callMonths };
 }
 
 async function loadSheet(name, sheetId = SHEET_ID) {
@@ -951,8 +1051,21 @@ async function loadLiveSlice() {
   const service = readService(sheets.service);
   const callRows = await loadSheet("СПРАВОЧНИК", CALLS_SHEET_ID);
   if (callRows.length < 3) throw new Error("Пустой справочник звонков");
+  const calls = readCalls(callRows);
+  let weeklySaved = false;
+  let weekly;
+  try {
+    weekly = readWeekly(sheets.weekly);
+    if (weekly.year !== 2026 || !Array.isArray(weekly.facts) || weekly.facts.length < 52) {
+      throw new Error("Недельный свод не на 2026 годе");
+    }
+  } catch (error) {
+    weekly = snapshot.weekly;
+    weeklySaved = true;
+  }
   return {
-    weekly: readWeekly(sheets.weekly),
+    weekly,
+    weeklySaved,
     magnet: { total: magnet.total, people: rosterOnly(magnet.people) },
     apteka: { total: apteka.total, people: rosterOnly(apteka.people) },
     lenta: {
@@ -973,7 +1086,8 @@ async function loadLiveSlice() {
       resolved: service.resolved,
       people: rosterOnly(service.people)
     },
-    calls: readCalls(callRows),
+    calls: { successful: calls.successful, incoming: calls.incoming, outgoing: calls.outgoing, tasksDone: calls.tasksDone, people: calls.people },
+    callMonths: calls.months,
     pointMonths: mergeMonths([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra]),
     decemberPeople: mergeMonthPeople([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra], 12),
     serviceSeptemberPeople: rosterOnly(service.monthPeople[9] || {}),
@@ -1031,12 +1145,13 @@ function render() {
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
   stage.innerHTML = `
-    <article class="card enter-${motion}${slide.award ? " is-award" : ""}" data-card="${slide.title}">
+    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${slide.chart ? " is-chart" : ""}" data-card="${slide.title}">
       <p class="kicker">${slide.kicker}</p>
       <h1>${slide.title}</h1>
       ${hero}
       <p class="lead">${slide.lead}</p>
       ${nums ? `<div class="nums">${nums}</div>` : ""}
+      ${slide.chart || ""}
       ${people ? `<div class="people">${people}</div>` : ""}
       ${slide.note ? `<p class="note">${slide.note}</p>` : ""}
     </article>
@@ -1106,6 +1221,10 @@ function readStoredSlice() {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.weekly || !parsed.magnet || !parsed.service || !parsed.calls) return null;
+    if (parsed.weekly.year !== 2026 || !Array.isArray(parsed.weekly.facts)) {
+      parsed.weekly = snapshot.weekly;
+      parsed.weeklySaved = true;
+    }
     return parsed;
   } catch (error) {
     return null;
@@ -1179,7 +1298,9 @@ stage.focus();
 
 loadLiveSlice().then((live) => {
   localStorage.setItem(STORE_KEY, JSON.stringify(live));
-  applySlice(live, "Цифры обновлены из сводных таблиц.");
+  applySlice(live, live.weeklySaved
+    ? "Точки, сервис и связь обновлены из сводных таблиц. Недельный свод сейчас не на 2026 годе, показан сохранённый срез 2026."
+    : "Цифры обновлены из сводных таблиц.");
 }).catch(() => {
   const fallback = readStoredSlice() || snapshot;
   applySlice(fallback, "Таблица недоступна. Показан последний сохранённый срез.");
