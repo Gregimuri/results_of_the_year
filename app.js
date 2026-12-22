@@ -1183,12 +1183,12 @@ function companyNameZones() {
     .filter(Boolean)
     .map((node) => {
       const box = node.getBoundingClientRect();
-      return { left: box.left - 6, right: box.right + 18, top: box.top - 6, bottom: box.bottom + 6 };
+      return { left: box.left - 8, right: box.right + 28, top: box.top - 8, bottom: box.bottom + 8 };
     });
 }
 
-function overCompanyName(x, y, zones) {
-  return zones.some((zone) => x >= zone.left && x <= zone.right && y >= zone.top && y <= zone.bottom);
+function overCompanyName(x, y, zones, radius) {
+  return zones.some((zone) => x + radius >= zone.left && x - radius <= zone.right && y + radius >= zone.top && y - radius <= zone.bottom);
 }
 
 function burstSparks() {
@@ -1216,7 +1216,7 @@ function burstSparks() {
       bit.life -= 0.011;
       if (bit.life <= 0) return;
       alive = true;
-      if (overCompanyName(bit.x, bit.y, zones)) return;
+      if (overCompanyName(bit.x, bit.y, zones, 2.4)) return;
       ctx.globalAlpha = Math.max(0, bit.life);
       ctx.fillStyle = bit.color;
       ctx.beginPath();
@@ -1308,7 +1308,7 @@ function startSnow() {
       if (flake.y > 1) flake.y = -0.02;
       const x = flake.x * canvas.width;
       const y = flake.y * canvas.height;
-      if (overCompanyName(x, y, zones)) return;
+      if (overCompanyName(x, y, zones, flake.r)) return;
       ctx.beginPath();
       ctx.arc(x, y, flake.r, 0, Math.PI * 2);
       ctx.fill();
