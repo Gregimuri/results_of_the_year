@@ -236,6 +236,13 @@ function rosterPeople(people, format) {
     .map((name) => [name, format(people[name])]);
 }
 
+function rankedPeople(people, format, valueOf) {
+  return ROSTER_LIST
+    .filter((name) => people && valueOf(people[name]))
+    .sort((a, b) => valueOf(people[b]) - valueOf(people[a]) || a.localeCompare(b, "ru"))
+    .map((name) => [name, format(valueOf(people[name])), valueOf(people[name])]);
+}
+
 function projectPeople(people, format, total) {
   const cards = ROSTER_LIST
     .filter((name) => people && people[name])
@@ -577,7 +584,8 @@ function buildSlides(data) {
         [data.service.created, "созданы в 2026"],
         [data.service.resolved, "решены в 2026"]
       ],
-      people: rosterPeople(data.service.people, requests)
+      rankPeople: true,
+      people: rankedPeople(data.service.people, requests, (value) => value || 0)
     },
     {
       tone: "gold",
@@ -589,10 +597,8 @@ function buildSlides(data) {
         [data.calls.incoming, "входящие успешные"],
         [data.calls.outgoing, "исходящие успешные"]
       ],
-      people: ROSTER_LIST
-        .filter((name) => data.calls.people[name] && data.calls.people[name].calls)
-        .sort((a, b) => a.localeCompare(b, "ru"))
-        .map((name) => [name, callsWord(data.calls.people[name].calls)])
+      rankPeople: true,
+      people: rankedPeople(data.calls.people, callsWord, (item) => (item && item.calls) || 0)
     },
     {
       tone: "pine",
@@ -608,10 +614,8 @@ function buildSlides(data) {
       title: "Задачи в Битриксе",
       hero: data.calls.tasksDone,
       lead: `За месяцы 2026 года у менеджеров текущего списка выполнены ${tasksWord(data.calls.tasksDone)} в Битриксе. Это не фотоотчёты первой таблицы. Спасибо за доведённые дела.`,
-      people: ROSTER_LIST
-        .filter((name) => data.calls.people[name] && data.calls.people[name].tasks)
-        .sort((a, b) => a.localeCompare(b, "ru"))
-        .map((name) => [name, tasksWord(data.calls.people[name].tasks)])
+      rankPeople: true,
+      people: rankedPeople(data.calls.people, tasksWord, (item) => (item && item.tasks) || 0)
     },
     ...nominationSlides(data),
     {
