@@ -282,9 +282,7 @@ function awardSlide(tone, title, result, format, praise) {
     hero: result.value,
     lead: names,
     people: result.names.map((name) => [name, figure]),
-    note: result.names.length > 1
-      ? `${praise} Цифра совпала, поэтому в этой номинации все, у кого она одинаковая.`
-      : praise
+    note: praise
   };
 }
 
@@ -360,8 +358,7 @@ function nominationSlides(data) {
       kicker: "Праздничный блок",
       title: "Именные огоньки",
       hero: null,
-      lead: "Дальше зажигаем номинации. В каждой — человек и его собственная цифра. Общего зачёта нет, сравнивать никого не будем: просто скажем спасибо за закрытую работу.",
-      note: "Если цифра совпала, на карточке будут все, у кого она одинаковая."
+      lead: "Дальше зажигаем номинации. В каждой — человек и его собственная цифра. Общего зачёта нет, сравнивать никого не будем: просто скажем спасибо за закрытую работу."
     },
     awardSlide("gold", "Самый большой урожай точек", leaders(pointTotals, (value) => value || 0), points, "Закрытые точки без сервиса, старт и приёмка в 2026 году. Спасибо за этот урожай."),
     awardSlide("berry", "Сервисный огонёк года", leaders(data.service.people, (value) => value || 0), requests, "Больше всего решённых сервисных заявок сверки с Магнитом, с датой закрытия в 2026. Спасибо, что доводили выезды до решения."),
@@ -372,8 +369,7 @@ function nominationSlides(data) {
       title: "Самый продуктивный месяц",
       hero: bestMonthValue,
       lead: monthNames.join(" и "),
-      nums: [[bestMonthValue, "закрытых точек"]],
-      note: "Это месяц, в котором отдел закрыл больше всего точек. Считаются старт и приёмка в 2026 году, по месяцу приёмки. Сервис сюда не входит."
+      nums: [[bestMonthValue, "закрытых точек"]]
     },
     awardSlide("ice", "Самый звонкий голос года", leaders(data.calls.people, (item) => (item && item.calls) || 0), callsWord, "Больше всего успешных звонков за месяцы 2026 года. Спасибо, что держали связь."),
     awardSlide("gold", "Огни Магнита", leaders(data.magnet.people, (value) => value || 0), points, "Больше всего сданных точек Магнита со стартом и приёмкой в 2026. Спасибо за эти открытия."),
@@ -419,7 +415,7 @@ function personalCards(data) {
     const call = data.calls.people[name];
     if (call && call.calls) bits.push(callsWord(call.calls));
     if (call && call.tasks) bits.push(tasksWord(call.tasks));
-    return [name, bits.join(" · ") || "в этом срезе своих закрытых цифр пока нет — спасибо, что вы в команде"];
+    return [name, bits.join(" · ") || "своих закрытых цифр пока нет — спасибо, что вы в команде"];
   });
 }
 
@@ -438,7 +434,6 @@ function buildSlides(data) {
     serviceRegions: data.serviceRegions || snapshot.serviceRegions
   };
   const w = data.weekly;
-  const weekTail = `Неделя 52: факт ${fmt(w.week52)}. Неделя 53: факт ${fmt(w.week53)}.`;
   return [
     {
       tone: "gold",
@@ -457,8 +452,7 @@ function buildSlides(data) {
         [w.plan, "план выходов"],
         [w.fact, "фактические выходы"],
         [w.accepted, "фотоотчёты приняты"]
-      ],
-      note: `Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
+      ]
     },
     {
       tone: "berry",
@@ -483,8 +477,7 @@ function buildSlides(data) {
       hero: data.magnet.total,
       lead: "Сданы точки Магнита, у которых и старт монтажа, и приёмка пришлись на 2026 год. У каждого своя цифра — просто чтобы сказать спасибо.",
       rankPeople: true,
-      people: projectPeople(data.magnet.people, points),
-      note: "Старты 2025 года в этот итог не входят. Общего зачёта здесь нет."
+      people: projectPeople(data.magnet.people, points)
     },
     {
       tone: "pine",
@@ -515,8 +508,7 @@ function buildSlides(data) {
       hero: data.metro.total,
       lead: "Приняты точки Метро со стартом и приёмкой в 2026 году. Спасибо за эти открытия.",
       rankPeople: true,
-      people: projectPeople(data.metro.people, points),
-      note: "Точку без даты старта в итог года не ставили."
+      people: projectPeople(data.metro.people, points)
     },
     {
       tone: "gold",
@@ -525,8 +517,7 @@ function buildSlides(data) {
       hero: data.ramen.total,
       lead: "Приняты точки Магнит-Рамен с датой приёмки в 2026 году. Спасибо за эти свои результаты.",
       rankPeople: true,
-      people: projectPeople(data.ramen.people, points),
-      note: "Точку без даты приёмки в итог года не ставили."
+      people: projectPeople(data.ramen.people, points)
     },
     {
       tone: "gold",
@@ -544,8 +535,7 @@ function buildSlides(data) {
       hero: data.facade.total,
       lead: "Приняты фасадные точки Магнита с датой монтажа и датой приёмки в 2026 году. Спасибо, фасады этого года уже приняты.",
       rankPeople: true,
-      people: projectPeople(data.facade.people, points),
-      note: "Принятые точки без даты приёмки в итог года не входят."
+      people: projectPeople(data.facade.people, points)
     },
     {
       tone: "ice",
@@ -571,8 +561,7 @@ function buildSlides(data) {
       title: "Точки по месяцам",
       hero: null,
       lead: "Закрытые точки календарного 2026 по месяцу приёмки. Сервис в этот ритм не входит.",
-      chart: monthChart(data.pointMonths),
-      note: "В столбик месяца входят точки, у которых старт или монтаж и приёмка стоят в 2026 году."
+      chart: monthChart(data.pointMonths)
     },
     {
       tone: "pine",
@@ -584,8 +573,7 @@ function buildSlides(data) {
         [data.service.created, "созданы в 2026"],
         [data.service.resolved, "решены в 2026"]
       ],
-      people: rosterPeople(data.service.people, requests),
-      note: "Показана только сверка с Магнитом. Строки без даты создания или закрытия в итог года не вошли."
+      people: rosterPeople(data.service.people, requests)
     },
     {
       tone: "gold",
@@ -600,8 +588,7 @@ function buildSlides(data) {
       people: ROSTER_LIST
         .filter((name) => data.calls.people[name] && data.calls.people[name].calls)
         .sort((a, b) => a.localeCompare(b, "ru"))
-        .map((name) => [name, callsWord(data.calls.people[name].calls)]),
-      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
+        .map((name) => [name, callsWord(data.calls.people[name].calls)])
     },
     {
       tone: "pine",
@@ -609,8 +596,7 @@ function buildSlides(data) {
       title: "Звонки по месяцам",
       hero: null,
       lead: "Успешные звонки менеджеров текущего списка по месяцам 2026 года. Это связь, не фотоотчёты.",
-      chart: monthChart(data.callMonths),
-      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
+      chart: monthChart(data.callMonths)
     },
     {
       tone: "ice",
@@ -621,8 +607,7 @@ function buildSlides(data) {
       people: ROSTER_LIST
         .filter((name) => data.calls.people[name] && data.calls.people[name].tasks)
         .sort((a, b) => a.localeCompare(b, "ru"))
-        .map((name) => [name, tasksWord(data.calls.people[name].tasks)]),
-      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
+        .map((name) => [name, tasksWord(data.calls.people[name].tasks)])
     },
     ...nominationSlides(data),
     {
