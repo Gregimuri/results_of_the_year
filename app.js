@@ -189,22 +189,6 @@ const snapshot = {
       "Крючкова Полина": { calls: 0, incoming: 0, outgoing: 0, tasks: 32 },
       "Плюснина Дарья": { calls: 0, incoming: 0, outgoing: 0, tasks: 94 }
     }
-  },
-  juneCallPeople: {
-    "Майшева София": 95, "Заворотных Мария": 259, "Ивашнева Анастасия": 158, "Муха Екатерина": 181,
-    "Оруджев Никита": 183, "Носонович Михаил": 102, "Казак Светлана": 234, "Романов Владислав": 71,
-    "Большанина Людмила": 165
-  },
-  fasolMayPeople: {
-    "Носонович Михаил": 11, "Заворотных Мария": 1, "Муха Екатерина": 2, "Романов Владислав": 1
-  },
-  aptekaAugustPeople: {
-    "Майшева София": 6, "Ивашнева Анастасия": 2, "Муха Екатерина": 4, "Романов Владислав": 7,
-    "Пузикова Ева": 1, "Гончарова Диана": 6, "Казак Светлана": 4, "Оруджев Никита": 1,
-    "Носонович Михаил": 1, "Заворотных Мария": 1
-  },
-  lentaJulyPeople: {
-    "Шульняев Артур": 4, "Майшева София": 4
   }
 };
 
@@ -313,6 +297,16 @@ function awardSlide(tone, title, result, format, praise) {
   };
 }
 
+function ownAward(tone, title, name, value, format, praise) {
+  if (!value) return null;
+  return awardSlide(tone, title, { value, names: [name] }, format, praise);
+}
+
+function callValue(data, name, field) {
+  const item = data.calls && data.calls.people && data.calls.people[name];
+  return (item && item[field]) || 0;
+}
+
 const MONTH_SHORT = ["", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 
 function chartPeak(values) {
@@ -409,12 +403,15 @@ function nominationSlides(data) {
     awardSlide("berry", "Гипермаркеты Ленты", leaders(data.lentaGmPeople || {}, (value) => value || 0), points, "Больше всего точек Ленты формата ГМ с приёмкой в 2026. Спасибо за эти большие открытия."),
     awardSlide("ice", "Исходящий праздничный звонок", leaders(data.calls.people, (item) => (item && item.outgoing) || 0), callsWord, "Больше всего успешных исходящих звонков за 2026 год. Спасибо, что сами выходили на связь."),
     awardSlide("gold", "Задачи, доведённые до конца", leaders(data.calls.people, (item) => (item && item.tasks) || 0), tasksWord, "Больше всего выполненных задач во второй таблице за 2026 год. Это не фотоотчёты первой таблицы. Спасибо за доведённые дела."),
-    awardSlide("ice", "Точки Ленты", leaders(data.lenta.people || {}, (value) => value || 0), points, "Больше всего точек Ленты с приёмкой в 2026 году. Спасибо за эти открытия."),
-    awardSlide("gold", "Июнь на связи", leaders(data.juneCallPeople || {}, (value) => value || 0), callsWord, "Больше всего успешных звонков в июне 2026 года. Спасибо, что держали связь."),
-    awardSlide("pine", "Майская Фасоль", leaders(data.fasolMayPeople || {}, (value) => value || 0), points, "Больше всего точек Фасоли с приёмкой в мае 2026. Спасибо за этот майский результат."),
-    awardSlide("berry", "Августовские аптеки", leaders(data.aptekaAugustPeople || {}, (value) => value || 0), pharmacies, "Больше всего аптек Магнита с приёмкой в августе 2026. Спасибо за эту заботливую работу."),
-    awardSlide("ice", "Июльская Лента", leaders(data.lentaJulyPeople || {}, (value) => value || 0), points, "Больше всего точек Ленты с приёмкой в июле 2026. Спасибо за эти летние открытия.")
-  ];
+    ownAward("pine", "Свой кассовый результат", "Быкова Анастасия", (data.extra.people && data.extra.people["Быкова Анастасия"]) || 0, points, `${points((data.extra.people && data.extra.people["Быкова Анастасия"]) || 0)} ДО ДП ПЧ с приёмкой в 2026. Это её собственный результат. Спасибо за эти закрытые точки.`),
+    ownAward("ice", "Своя линия связи", "Коноверова Алиса", callValue(data, "Коноверова Алиса", "calls"), callsWord, `${callsWord(callValue(data, "Коноверова Алиса", "calls"))} за месяцы 2026 года. Это её собственная связь. Спасибо, что держала линию.`),
+    ownAward("berry", "Свой сервисный огонёк", "Федорцова Карина", (data.service.people && data.service.people["Федорцова Карина"]) || 0, requests, `${requests((data.service.people && data.service.people["Федорцова Карина"]) || 0)} с датой закрытия в 2026. Это её собственный сервис. Спасибо, что доводила выезды до решения.`),
+    ownAward("gold", "Свои открытия Магнита", "Лыкова Татьяна", (data.magnet.people && data.magnet.people["Лыкова Татьяна"]) || 0, points, `${points((data.magnet.people && data.magnet.people["Лыкова Татьяна"]) || 0)} Магнита с приёмкой в 2026. Это её собственный результат. Спасибо за эти открытия.`),
+    ownAward("ice", "Свой выход на связь", "Брилиантов Антон", callValue(data, "Брилиантов Антон", "calls"), callsWord, `${callsWord(callValue(data, "Брилиантов Антон", "calls"))} за месяцы 2026 года. Это его собственная связь. Спасибо, что был на связи.`),
+    ownAward("gold", "Свои закрытые задачи", "Крючкова Полина", callValue(data, "Крючкова Полина", "tasks"), tasksWord, `${tasksWord(callValue(data, "Крючкова Полина", "tasks"))} во второй таблице за 2026 год. Это её собственные задачи. Спасибо за доведённые дела.`),
+    ownAward("pine", "Свой задачный результат", "Плюснина Дарья", callValue(data, "Плюснина Дарья", "tasks"), tasksWord, `${tasksWord(callValue(data, "Плюснина Дарья", "tasks"))} во второй таблице за 2026 год. Это её собственные задачи. Спасибо за доведённые дела.`),
+    ownAward("berry", "Свои сервисные решения", "Колосок Анастасия", (data.service.people && data.service.people["Колосок Анастасия"]) || 0, requests, `${requests((data.service.people && data.service.people["Колосок Анастасия"]) || 0)} с датой закрытия в 2026. Это её собственный сервис. Спасибо за эти решения.`)
+  ].filter(Boolean);
 }
 
 function personalCards(data) {
@@ -447,18 +444,14 @@ function buildSlides(data) {
     weekly: data.weekly && data.weekly.year === 2026 && Array.isArray(data.weekly.facts) ? data.weekly : snapshot.weekly,
     callMonths: data.callMonths || snapshot.callMonths,
     pointMonths: data.pointMonths || snapshot.pointMonths,
-    lentaGmPeople: data.lentaGmPeople || snapshot.lentaGmPeople,
-    juneCallPeople: data.juneCallPeople || snapshot.juneCallPeople,
-    fasolMayPeople: data.fasolMayPeople || snapshot.fasolMayPeople,
-    aptekaAugustPeople: data.aptekaAugustPeople || snapshot.aptekaAugustPeople,
-    lentaJulyPeople: data.lentaJulyPeople || snapshot.lentaJulyPeople
+    lentaGmPeople: data.lentaGmPeople || snapshot.lentaGmPeople
   };
   const w = data.weekly;
   return [
     {
       tone: "gold",
       opening: true,
-      kicker: "НПК ЭДТЕХ СОЛЮШНС проектный отдел",
+      kicker: "НПК ЭДТЕХ СОЛЮШНС",
       title: "Итоги года 2026",
       hero: null
     },
@@ -986,7 +979,6 @@ function readCalls(rows) {
   let tasksDone = 0;
   const months = new Set();
   const callMonths = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0 };
-  const juneCallPeople = {};
   rows.forEach((row) => {
     if (cell(row, 0).trim() !== "month") return;
     const period = cell(row, 1).trim();
@@ -999,7 +991,6 @@ function readCalls(rows) {
     const monthName = period.split(/\s+/)[0].toLowerCase();
     const month = MONTHS.indexOf(monthName);
     if (month > 0) callMonths[month] += calls;
-    if (month === 6 && calls) juneCallPeople[name] = (juneCallPeople[name] || 0) + calls;
     successful += calls;
     incoming += num(cell(row, 4));
     outgoing += num(cell(row, 5));
@@ -1011,7 +1002,7 @@ function readCalls(rows) {
     people[name].tasks += taskCount;
   });
   if (months.size < 12) throw new Error("В справочнике звонков нет всех месяцев 2026");
-  return { successful, incoming, outgoing, tasksDone, people, months: callMonths, juneCallPeople };
+  return { successful, incoming, outgoing, tasksDone, people, months: callMonths };
 }
 
 async function loadSheet(name, sheetId = SHEET_ID) {
@@ -1084,7 +1075,6 @@ async function loadLiveSlice() {
     weeklySaved,
     magnet: { total: magnet.total, people: rosterOnly(magnet.people) },
     apteka: { total: apteka.total, people: rosterOnly(apteka.people) },
-    aptekaAugustPeople: rosterOnly((apteka.monthPeople && apteka.monthPeople[8]) || {}),
     lenta: {
       total: lenta.total,
       gm: lenta.extraCount["ГМ"] || 0,
@@ -1092,11 +1082,9 @@ async function loadLiveSlice() {
       people: rosterOnly(lenta.people)
     },
     lentaGmPeople: rosterOnly(lenta.extraPeople),
-    lentaJulyPeople: rosterOnly((lenta.monthPeople && lenta.monthPeople[7]) || {}),
     metro: { total: metro.total, people: rosterOnly(metro.people) },
     ramen: { total: ramen.total, people: rosterOnly(ramen.people) },
     fasol: { total: fasol.total, people: rosterOnly(fasol.people) },
-    fasolMayPeople: rosterOnly((fasol.monthPeople && fasol.monthPeople[5]) || {}),
     facade: { total: facade.total, people: rosterOnly(facade.people) },
     shelf: { total: shelf.total, people: rosterOnly(shelf.people) },
     extra: { total: extra.total, people: rosterOnly(extra.people) },
@@ -1107,7 +1095,6 @@ async function loadLiveSlice() {
     },
     calls: { successful: calls.successful, incoming: calls.incoming, outgoing: calls.outgoing, tasksDone: calls.tasksDone, people: calls.people },
     callMonths: calls.months,
-    juneCallPeople: rosterOnly(calls.juneCallPeople),
     pointMonths: mergeMonths([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra])
   };
 }
@@ -1190,6 +1177,20 @@ function render() {
   if (slide.award || slide.opening) burstSparks();
 }
 
+function companyNameZones() {
+  return [".brand", ".welcome-brand", ".card.is-opening .kicker"]
+    .map((selector) => document.querySelector(selector))
+    .filter(Boolean)
+    .map((node) => {
+      const box = node.getBoundingClientRect();
+      return { left: box.left - 6, right: box.right + 18, top: box.top - 6, bottom: box.bottom + 6 };
+    });
+}
+
+function overCompanyName(x, y, zones) {
+  return zones.some((zone) => x >= zone.left && x <= zone.right && y >= zone.top && y <= zone.bottom);
+}
+
 function burstSparks() {
   const canvas = document.getElementById("spark");
   if (!canvas || reduceMotion) return;
@@ -1206,6 +1207,7 @@ function burstSparks() {
   }));
   const tick = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const zones = companyNameZones();
     let alive = false;
     bits.forEach((bit) => {
       bit.x += bit.vx;
@@ -1214,6 +1216,7 @@ function burstSparks() {
       bit.life -= 0.011;
       if (bit.life <= 0) return;
       alive = true;
+      if (overCompanyName(bit.x, bit.y, zones)) return;
       ctx.globalAlpha = Math.max(0, bit.life);
       ctx.fillStyle = bit.color;
       ctx.beginPath();
@@ -1298,12 +1301,16 @@ function startSnow() {
   const draw = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "rgba(255,255,255,.78)";
+    const zones = companyNameZones();
     flakes.forEach((flake) => {
       flake.y += flake.s / canvas.height * 1.15;
       flake.x += Math.sin(flake.y * 5) * 0.00028;
       if (flake.y > 1) flake.y = -0.02;
+      const x = flake.x * canvas.width;
+      const y = flake.y * canvas.height;
+      if (overCompanyName(x, y, zones)) return;
       ctx.beginPath();
-      ctx.arc(flake.x * canvas.width, flake.y * canvas.height, flake.r, 0, Math.PI * 2);
+      ctx.arc(x, y, flake.r, 0, Math.PI * 2);
       ctx.fill();
     });
     requestAnimationFrame(draw);

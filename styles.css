@@ -84,6 +84,8 @@ body {
 .ornament-c { right: 48px; bottom: 92px; background: #3dbe86; color: #3dbe86; animation-delay: 1.4s; }
 
 body.is-show .ornament { display: none; }
+body.is-opening .top { display: none; }
+body.is-opening .stage { padding-top: 12px; }
 
 .welcome, .show, .top, .bar, .garland, .stage { position: relative; z-index: 2; }
 
