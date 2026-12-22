@@ -431,11 +431,10 @@ function buildSlides(data) {
   return [
     {
       tone: "gold",
+      opening: true,
       kicker: "НПК ЭДТЕХ СОЛЮШНС · проектный отдел",
       title: "Итоги года 2026",
-      hero: null,
-      lead: "Ёлка уже горит, гирлянда ждёт. Давайте спокойно и по-доброму откроем год: только календарный 2026 и свои закрытые результаты.",
-      note: "Дальше — цифры отдела, именные номинации и свои результаты каждого менеджера текущего списка."
+      hero: null
     },
     {
       tone: "pine",
@@ -1134,16 +1133,19 @@ function render() {
   ).join("");
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
+  document.body.classList.toggle("is-opening", !!slide.opening);
   stage.innerHTML = `
-    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${slide.chart ? " is-chart" : ""}" data-card="${slide.title}">
+    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}" data-card="${slide.title}">
+      ${slide.opening ? `<div class="opening-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ""}
       <p class="kicker">${slide.kicker}</p>
       <h1>${slide.title}</h1>
       ${hero}
-      <p class="lead">${slide.lead}</p>
+      ${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}
       ${nums ? `<div class="nums">${nums}</div>` : ""}
       ${slide.chart || ""}
       ${people ? `<div class="people">${people}</div>` : ""}
       ${slide.note ? `<p class="note">${slide.note}</p>` : ""}
+      ${slide.opening ? `<div class="opening-lights opening-lights-low" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>` : ""}
     </article>
   `;
   counter.textContent = `${index + 1} / ${slides.length}`;
@@ -1151,7 +1153,7 @@ function render() {
   next.disabled = index === slides.length - 1;
   renderGarland();
   animateCounts(stage);
-  if (slide.award) burstSparks();
+  if (slide.award || slide.opening) burstSparks();
 }
 
 function burstSparks() {
