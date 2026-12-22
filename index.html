@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Итоги года 2026 — НПК ЭДТЕХ СОЛЮШНС</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,23 +19,31 @@
   <div class="ornament ornament-b" aria-hidden="true"></div>
   <div class="ornament ornament-c" aria-hidden="true"></div>
 
-  <header class="top">
-    <div>
-      <p class="brand">НПК ЭДТЕХ СОЛЮШНС</p>
-      <p class="sheet-name">Итоги года 2026</p>
-    </div>
-    <p class="counter" id="counter">1 / 46</p>
-  </header>
+  <section class="welcome" id="welcome">
+    <div class="opening-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <h1>Итоги года 2026</h1>
+    <button type="button" id="start">Начать</button>
+  </section>
 
-  <nav class="garland" id="garland" aria-label="Карточки итогов"></nav>
+  <div class="show" id="show" hidden>
+    <header class="top">
+      <div>
+        <p class="brand">НПК ЭДТЕХ СОЛЮШНС</p>
+        <p class="sheet-name">Итоги года 2026</p>
+      </div>
+      <p class="counter" id="counter">1 / 46</p>
+    </header>
 
-  <main class="stage" id="stage" tabindex="0"></main>
+    <nav class="garland" id="garland" aria-label="Карточки итогов"></nav>
 
-  <footer class="bar">
-    <button type="button" id="prev">Назад</button>
-    <p class="hint">Листайте стрелками, пробелом или свайпом — каждый огонёк загорается сам</p>
-    <button type="button" id="next">Дальше</button>
-  </footer>
+    <main class="stage" id="stage" tabindex="0"></main>
+
+    <footer class="bar">
+      <button type="button" id="prev">Назад</button>
+      <p class="hint">Листайте стрелками, пробелом или свайпом — каждый огонёк загорается сам</p>
+      <button type="button" id="next">Дальше</button>
+    </footer>
+  </div>
 
   <script src="app.js"></script>
 </body>

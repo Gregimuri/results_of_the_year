@@ -201,7 +201,11 @@ const garland = document.getElementById("garland");
 const counter = document.getElementById("counter");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
+const welcome = document.getElementById("welcome");
+const show = document.getElementById("show");
+const startButton = document.getElementById("start");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let started = false;
 
 function fmt(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -1194,6 +1198,7 @@ function burstSparks() {
 }
 
 function go(nextIndex) {
+  if (!started) return;
   const bounded = Math.max(0, Math.min(slides.length - 1, nextIndex));
   motion = bounded < index ? "prev" : "next";
   index = bounded;
@@ -1202,7 +1207,30 @@ function go(nextIndex) {
 
 function applySlice(data) {
   slides = buildSlides(data);
+  if (started) render();
+}
+
+function enterFullscreen() {
+  const root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+  if (!request) return;
+  try {
+    const result = request.call(root);
+    if (result && typeof result.catch === "function") result.catch(() => {});
+  } catch (error) {}
+}
+
+function beginShow() {
+  if (started) return;
+  started = true;
+  enterFullscreen();
+  welcome.hidden = true;
+  show.hidden = false;
+  document.body.classList.add("is-show");
+  index = 0;
+  motion = "next";
   render();
+  stage.focus();
 }
 
 function readStoredSlice() {
@@ -1255,8 +1283,16 @@ function startSnow() {
 
 prev.addEventListener("click", () => go(index - 1));
 next.addEventListener("click", () => go(index + 1));
+startButton.addEventListener("click", beginShow);
 
 document.addEventListener("keydown", (event) => {
+  if (!started) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      beginShow();
+    }
+    return;
+  }
   if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
     event.preventDefault();
     go(index + 1);
@@ -1284,7 +1320,6 @@ stage.addEventListener("touchend", (event) => {
 startSnow();
 const stored = readStoredSlice();
 applySlice(stored || snapshot);
-stage.focus();
 
 loadLiveSlice().then((live) => {
   localStorage.setItem(STORE_KEY, JSON.stringify(live));

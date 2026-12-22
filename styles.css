@@ -12,9 +12,23 @@
 
 * { box-sizing: border-box; }
 
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 html, body {
   margin: 0;
-  min-height: 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
   background:
     radial-gradient(circle at 12% -10%, rgba(31, 122, 87, .45), transparent 34%),
     radial-gradient(circle at 92% 0%, rgba(212, 83, 74, .28), transparent 30%),
@@ -22,6 +36,11 @@ html, body {
     var(--night);
   color: var(--ink);
   font-family: Manrope, "Segoe UI", sans-serif;
+}
+
+body {
+  height: 100dvh;
+  max-height: 100dvh;
 }
 
 .snow, .spark {
@@ -65,7 +84,52 @@ html, body {
 .ornament-b { right: 22px; top: 168px; background: var(--gold); color: var(--gold); animation-delay: .8s; }
 .ornament-c { right: 48px; bottom: 92px; background: #3dbe86; color: #3dbe86; animation-delay: 1.4s; }
 
-.top, .bar, .garland, .stage { position: relative; z-index: 2; }
+.welcome, .show, .top, .bar, .garland, .stage { position: relative; z-index: 2; }
+
+.welcome {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px;
+  text-align: center;
+}
+
+.welcome h1 {
+  max-width: none;
+  font-size: clamp(42px, 7vw, 92px);
+  text-shadow: 0 0 32px rgba(240, 195, 106, .45);
+  animation: openingIn 1s ease both, openingShine 3.6s 1s ease-in-out infinite;
+}
+
+.welcome button, .bar button {
+  border: 0;
+  background: var(--gold);
+  color: #1b140c;
+  border-radius: 999px;
+  padding: 14px 34px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.welcome button {
+  font-size: 20px;
+  box-shadow: 0 0 28px rgba(240, 195, 106, .35);
+  animation: openingIn 1s .15s ease both;
+}
+
+.show {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.show[hidden], .welcome[hidden] { display: none; }
 
 .top, .bar {
   display: flex;
@@ -101,8 +165,12 @@ html, body {
   display: flex;
   gap: 10px;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 8px 28px 14px;
+  scrollbar-width: none;
 }
+
+.garland::-webkit-scrollbar { display: none; }
 
 .garland::before {
   content: "";
@@ -157,7 +225,10 @@ html, body {
 .garland button[data-tone="ice"].is-lit { background: var(--ice); color: var(--ice); }
 
 .stage {
-  min-height: calc(100vh - 220px);
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
   padding: 4px 28px 8px;
   outline: none;
   perspective: 1200px;
@@ -172,8 +243,12 @@ html, body {
   position: relative;
   overflow-x: hidden;
   overflow-y: auto;
-  min-height: calc(100vh - 240px);
-  max-height: calc(100vh - 240px);
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  scrollbar-width: thin;
   padding: 36px 40px 32px;
   border: 1px solid var(--line);
   border-radius: 32px;
@@ -431,14 +506,7 @@ h1 {
 .bar { padding-bottom: 18px; }
 
 .bar button {
-  border: 0;
-  background: var(--gold);
-  color: #1b140c;
-  border-radius: 999px;
   padding: 12px 20px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
   transition: transform .2s ease, filter .2s ease;
 }
 
@@ -447,12 +515,12 @@ h1 {
 .hint { color: var(--muted); font-size: 14px; }
 
 @keyframes cardInNext {
-  from { opacity: 0; transform: translateX(56px) rotateY(-8deg) scale(.97); }
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes cardInPrev {
-  from { opacity: 0; transform: translateX(-56px) rotateY(8deg) scale(.97); }
+  from { opacity: 0; transform: translateY(-10px) scale(.985); }
   to { opacity: 1; transform: none; }
 }
 
@@ -495,23 +563,40 @@ h1 {
 }
 
 @media (max-width: 720px) {
-  .top, .bar, .garland, .stage { padding-left: 14px; padding-right: 14px; }
-  .card { padding: 24px 18px; min-height: auto; }
+  .top, .bar, .garland, .stage { padding-left: 12px; padding-right: 12px; }
+  .top { padding-top: 10px; padding-bottom: 2px; }
+  .sheet-name { font-size: 18px; }
+  .counter { font-size: 14px; }
+  .garland { gap: 6px; padding-top: 4px; padding-bottom: 8px; }
+  .garland button { width: 12px; height: 12px; }
+  .card { padding: 18px 14px; border-radius: 22px; gap: 12px; }
   .hint { display: none; }
-  h1 { max-width: none; }
+  h1 { max-width: none; font-size: clamp(26px, 8vw, 36px); }
+  .lead { font-size: 16px; }
+  .hero-number { font-size: 40px; }
+  .num, .person { min-width: 0; width: 100%; }
   .ornament { display: none; }
-  body.is-opening .top { min-height: 28px; padding-top: 10px; padding-bottom: 0; }
-  .card.is-opening { min-height: calc(100vh - 210px); padding: 28px 16px; }
-  .card.is-opening h1 { font-size: clamp(34px, 11vw, 52px); }
-  .card.is-opening .kicker { letter-spacing: .12em; font-size: 13px; }
+  .welcome { padding: 24px 18px; gap: 22px; }
+  .welcome h1 { font-size: clamp(34px, 11vw, 48px); }
+  .welcome button { width: min(100%, 240px); }
+  body.is-opening .top { min-height: 22px; padding-top: 8px; padding-bottom: 0; }
+  .card.is-opening { padding: 22px 14px; }
+  .card.is-opening h1 { font-size: clamp(32px, 10vw, 46px); }
+  .card.is-opening .kicker { letter-spacing: .1em; font-size: 12px; max-width: 16rem; }
   .opening-lights { gap: 10px; }
-  .chart-plot { height: 180px; min-height: 160px; gap: 2px; }
+  .chart-plot { height: min(28vh, 180px); min-height: 140px; gap: 2px; }
   .chart-months .chart-plot { gap: 4px; }
   .chart-months .chart-value, .chart-months .chart-label { font-size: 10px; }
   .chart-weeks .chart-value { font-size: 10px; }
+  .bar { padding-top: 6px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+
+@media (min-width: 721px) {
+  .welcome h1 { font-size: clamp(56px, 6.4vw, 96px); }
+  .card { padding: 32px 40px 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .num, .person, .chart-col, .glow, .garland button, .ornament, .bar button, .card.is-opening .kicker, .card.is-opening h1, .card.is-opening::before, .opening-lights span { animation: none !important; transition: none; }
+  .card, .num, .person, .chart-col, .glow, .garland button, .ornament, .bar button, .welcome h1, .welcome button, .card.is-opening .kicker, .card.is-opening h1, .card.is-opening::before, .opening-lights span { animation: none !important; transition: none; }
   .snow, .spark { display: none; }
 }
