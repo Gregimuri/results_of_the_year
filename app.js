@@ -189,6 +189,22 @@ const snapshot = {
       "Крючкова Полина": { calls: 0, incoming: 0, outgoing: 0, tasks: 32 },
       "Плюснина Дарья": { calls: 0, incoming: 0, outgoing: 0, tasks: 94 }
     }
+  },
+  juneCallPeople: {
+    "Майшева София": 95, "Заворотных Мария": 259, "Ивашнева Анастасия": 158, "Муха Екатерина": 181,
+    "Оруджев Никита": 183, "Носонович Михаил": 102, "Казак Светлана": 234, "Романов Владислав": 71,
+    "Большанина Людмила": 165
+  },
+  fasolMayPeople: {
+    "Носонович Михаил": 11, "Заворотных Мария": 1, "Муха Екатерина": 2, "Романов Владислав": 1
+  },
+  aptekaAugustPeople: {
+    "Майшева София": 6, "Ивашнева Анастасия": 2, "Муха Екатерина": 4, "Романов Владислав": 7,
+    "Пузикова Ева": 1, "Гончарова Диана": 6, "Казак Светлана": 4, "Оруджев Никита": 1,
+    "Носонович Михаил": 1, "Заворотных Мария": 1
+  },
+  lentaJulyPeople: {
+    "Шульняев Артур": 4, "Майшева София": 4
   }
 };
 
@@ -208,7 +224,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 let started = false;
 
 function fmt(n) {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
 }
 
 function plural(n, one, few, many) {
@@ -313,7 +329,9 @@ function barChart(items, kind) {
     const height = peak ? Math.max(item.value ? 4 : 0, Math.round((item.value / peak) * 100)) : 0;
     const peakClass = item.value === peak && peak > 0 ? " is-peak" : "";
     const showValue = kind !== "weeks" || peakClass;
-    const showLabel = kind !== "weeks" || item.label === "1" || Number(item.label) % 5 === 0 || peakClass;
+    const week = Number(item.label);
+    const nearPeak = kind === "weeks" && items.some((other) => other.value === peak && peak > 0 && Math.abs(Number(other.label) - week) === 1);
+    const showLabel = kind !== "weeks" || item.label === "1" || (week % 5 === 0 && !nearPeak) || peakClass;
     return `<div class="chart-col${peakClass}" style="animation-delay:${0.035 * i}s" title="${item.title}">
       <span class="chart-value">${showValue ? fmt(item.value) : ""}</span>
       <span class="chart-track"><span class="chart-bar" style="height:${height}%"></span></span>
@@ -360,9 +378,6 @@ function nominationSlides(data) {
   const monthNames = Object.keys(months)
     .filter((month) => months[month] === bestMonthValue && bestMonthValue > 0)
     .map((month) => MONTHS[Number(month)]);
-  const pointRegions = data.pointRegions || {};
-  const sheetRegions = data.sheetRegions || {};
-  const serviceRegions = data.serviceRegions || {};
   return [
     {
       tone: "gold",
@@ -394,18 +409,11 @@ function nominationSlides(data) {
     awardSlide("berry", "Гипермаркеты Ленты", leaders(data.lentaGmPeople || {}, (value) => value || 0), points, "Больше всего точек Ленты формата ГМ с приёмкой в 2026. Спасибо за эти большие открытия."),
     awardSlide("ice", "Исходящий праздничный звонок", leaders(data.calls.people, (item) => (item && item.outgoing) || 0), callsWord, "Больше всего успешных исходящих звонков за 2026 год. Спасибо, что сами выходили на связь."),
     awardSlide("gold", "Задачи, доведённые до конца", leaders(data.calls.people, (item) => (item && item.tasks) || 0), tasksWord, "Больше всего выполненных задач во второй таблице за 2026 год. Это не фотоотчёты первой таблицы. Спасибо за доведённые дела."),
-    awardSlide("pine", "Декабрьский финиш", leaders(data.decemberPeople || {}, (value) => value || 0), points, "Больше всего точек с приёмкой в декабре 2026. Спасибо за тёплый финиш года."),
-    awardSlide("berry", "Сентябрьский сервис", leaders(data.serviceSeptemberPeople || {}, (value) => value || 0), requests, "Больше всего решённых сервисных заявок с датой закрытия в сентябре 2026. Спасибо за этот месяц выездов."),
-    awardSlide("ice", "Пермский край в точках", leaders(pointRegions["пермский край"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Пермском крае, без сервиса. Спасибо за этот край."),
-    awardSlide("gold", "Нижегородские точки", leaders(pointRegions["нижегородская область"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Нижегородской области, без сервиса. Спасибо за эти открытия."),
-    awardSlide("pine", "Точки Татарстана", leaders(pointRegions["татарстан"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Татарстане, без сервиса. Спасибо за эту работу."),
-    awardSlide("berry", "Точки Башкортостана", leaders(pointRegions["башкортостан"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Башкортостане, без сервиса. Спасибо за эти точки."),
-    awardSlide("ice", "Лента в Кемерово", leaders(sheetRegions["lenta:кемеровская область"] || {}, (value) => value || 0), points, "Больше всего точек Ленты 2026 года в Кемеровской области. Спасибо за эти открытия."),
-    awardSlide("gold", "Волгоградские аптеки", leaders(sheetRegions["apteka:волгоградская область"] || {}, (value) => value || 0), pharmacies, "Больше всего сданных аптек 2026 года в Волгоградской области. Спасибо за эту аптечную работу."),
-    awardSlide("pine", "Ставропольские кассы", leaders(sheetRegions["extra:ставропольский край"] || {}, (value) => value || 0), points, "Больше всего принятых точек ДО ДП ПЧ 2026 года в Ставропольском крае. Спасибо за эти кассы."),
-    awardSlide("berry", "Астраханские точки", leaders(pointRegions["астраханская область"] || {}, (value) => value || 0), points, "Больше всего закрытых точек 2026 года в Астраханской области, без сервиса. Спасибо за эти точки."),
-    awardSlide("ice", "Сервис Петербурга", leaders(serviceRegions["санкт-петербург"] || {}, (value) => value || 0), requests, "Больше всего решённых сервисных заявок 2026 года в Санкт-Петербурге. Спасибо за этот городской сервис."),
-    awardSlide("gold", "Сервис Новосибирска", leaders(serviceRegions["новосибирская область"] || {}, (value) => value || 0), requests, "Больше всего решённых сервисных заявок 2026 года в Новосибирской области. Спасибо за эти решения.")
+    awardSlide("ice", "Точки Ленты", leaders(data.lenta.people || {}, (value) => value || 0), points, "Больше всего точек Ленты с приёмкой в 2026 году. Спасибо за эти открытия."),
+    awardSlide("gold", "Июнь на связи", leaders(data.juneCallPeople || {}, (value) => value || 0), callsWord, "Больше всего успешных звонков в июне 2026 года. Спасибо, что держали связь."),
+    awardSlide("pine", "Майская Фасоль", leaders(data.fasolMayPeople || {}, (value) => value || 0), points, "Больше всего точек Фасоли с приёмкой в мае 2026. Спасибо за этот майский результат."),
+    awardSlide("berry", "Августовские аптеки", leaders(data.aptekaAugustPeople || {}, (value) => value || 0), pharmacies, "Больше всего аптек Магнита с приёмкой в августе 2026. Спасибо за эту заботливую работу."),
+    awardSlide("ice", "Июльская Лента", leaders(data.lentaJulyPeople || {}, (value) => value || 0), points, "Больше всего точек Ленты с приёмкой в июле 2026. Спасибо за эти летние открытия.")
   ];
 }
 
@@ -439,12 +447,11 @@ function buildSlides(data) {
     weekly: data.weekly && data.weekly.year === 2026 && Array.isArray(data.weekly.facts) ? data.weekly : snapshot.weekly,
     callMonths: data.callMonths || snapshot.callMonths,
     pointMonths: data.pointMonths || snapshot.pointMonths,
-    decemberPeople: data.decemberPeople || snapshot.decemberPeople,
-    serviceSeptemberPeople: data.serviceSeptemberPeople || snapshot.serviceSeptemberPeople,
     lentaGmPeople: data.lentaGmPeople || snapshot.lentaGmPeople,
-    pointRegions: data.pointRegions || snapshot.pointRegions,
-    sheetRegions: data.sheetRegions || snapshot.sheetRegions,
-    serviceRegions: data.serviceRegions || snapshot.serviceRegions
+    juneCallPeople: data.juneCallPeople || snapshot.juneCallPeople,
+    fasolMayPeople: data.fasolMayPeople || snapshot.fasolMayPeople,
+    aptekaAugustPeople: data.aptekaAugustPeople || snapshot.aptekaAugustPeople,
+    lentaJulyPeople: data.lentaJulyPeople || snapshot.lentaJulyPeople
   };
   const w = data.weekly;
   return [
@@ -979,6 +986,7 @@ function readCalls(rows) {
   let tasksDone = 0;
   const months = new Set();
   const callMonths = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0 };
+  const juneCallPeople = {};
   rows.forEach((row) => {
     if (cell(row, 0).trim() !== "month") return;
     const period = cell(row, 1).trim();
@@ -991,6 +999,7 @@ function readCalls(rows) {
     const monthName = period.split(/\s+/)[0].toLowerCase();
     const month = MONTHS.indexOf(monthName);
     if (month > 0) callMonths[month] += calls;
+    if (month === 6 && calls) juneCallPeople[name] = (juneCallPeople[name] || 0) + calls;
     successful += calls;
     incoming += num(cell(row, 4));
     outgoing += num(cell(row, 5));
@@ -1002,7 +1011,7 @@ function readCalls(rows) {
     people[name].tasks += taskCount;
   });
   if (months.size < 12) throw new Error("В справочнике звонков нет всех месяцев 2026");
-  return { successful, incoming, outgoing, tasksDone, people, months: callMonths };
+  return { successful, incoming, outgoing, tasksDone, people, months: callMonths, juneCallPeople };
 }
 
 async function loadSheet(name, sheetId = SHEET_ID) {
@@ -1075,6 +1084,7 @@ async function loadLiveSlice() {
     weeklySaved,
     magnet: { total: magnet.total, people: rosterOnly(magnet.people) },
     apteka: { total: apteka.total, people: rosterOnly(apteka.people) },
+    aptekaAugustPeople: rosterOnly((apteka.monthPeople && apteka.monthPeople[8]) || {}),
     lenta: {
       total: lenta.total,
       gm: lenta.extraCount["ГМ"] || 0,
@@ -1082,9 +1092,11 @@ async function loadLiveSlice() {
       people: rosterOnly(lenta.people)
     },
     lentaGmPeople: rosterOnly(lenta.extraPeople),
+    lentaJulyPeople: rosterOnly((lenta.monthPeople && lenta.monthPeople[7]) || {}),
     metro: { total: metro.total, people: rosterOnly(metro.people) },
     ramen: { total: ramen.total, people: rosterOnly(ramen.people) },
     fasol: { total: fasol.total, people: rosterOnly(fasol.people) },
+    fasolMayPeople: rosterOnly((fasol.monthPeople && fasol.monthPeople[5]) || {}),
     facade: { total: facade.total, people: rosterOnly(facade.people) },
     shelf: { total: shelf.total, people: rosterOnly(shelf.people) },
     extra: { total: extra.total, people: rosterOnly(extra.people) },
@@ -1095,16 +1107,8 @@ async function loadLiveSlice() {
     },
     calls: { successful: calls.successful, incoming: calls.incoming, outgoing: calls.outgoing, tasksDone: calls.tasksDone, people: calls.people },
     callMonths: calls.months,
-    pointMonths: mergeMonths([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra]),
-    decemberPeople: mergeMonthPeople([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra], 12),
-    serviceSeptemberPeople: rosterOnly(service.monthPeople[9] || {}),
-    pointRegions: mergeRegions([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra]),
-    sheetRegions: {
-      "lenta:кемеровская область": rosterOnly((lenta.regionPeople && lenta.regionPeople["кемеровская область"]) || {}),
-      "apteka:волгоградская область": rosterOnly((apteka.regionPeople && apteka.regionPeople["волгоградская область"]) || {}),
-      "extra:ставропольский край": rosterOnly((extra.regionPeople && extra.regionPeople["ставропольский край"]) || {})
-    },
-    serviceRegions: rosterRegions(service.regionPeople)
+    juneCallPeople: rosterOnly(calls.juneCallPeople),
+    pointMonths: mergeMonths([magnet, apteka, lenta, metro, fasol, ramen, facade, shelf, extra])
   };
 }
 
@@ -1153,22 +1157,28 @@ function render() {
   }).join("");
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
-  const fewPeople = (slide.people || []).length > 0 && (slide.people || []).length <= 12;
+  const peopleCount = (slide.people || []).length;
+  const fewPeople = peopleCount > 0 && peopleCount <= 12;
   const feature = !!(slide.feature || slide.monthFeature);
   const roomy = !!(!feature && !slide.story && (slide.roomy || (!slide.award && !slide.chart && !slide.opening && fewPeople)));
   const featureTitle = slide.featureTitle || slide.lead || "";
   const featureLabel = slide.featureLabel || (slide.nums && slide.nums[0] ? slide.nums[0][1] : "закрытых точек");
   const awardPeople = slide.award && slide.people ? slide.people.map(([name, detail]) => `<div class="award-person"><b>${name}</b><span>${detail}</span></div>`).join("") : "";
+  const plaqueLights = `<div class="plaque-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>`;
+  const longPeople = (slide.people || []).some(([, detail]) => String(detail || "").length > 28);
+  const peopleClass = !slide.award && peopleCount ? ` has-people${longPeople ? " people-wide" : peopleCount <= 6 ? " people-few" : peopleCount <= 12 ? " people-mid" : " people-many"}` : "";
+  const yearSlide = !!(slide.roomy && slide.nums && slide.nums.length && !peopleCount && !slide.award && !feature && !slide.story);
   document.body.classList.toggle("is-opening", !!slide.opening);
   stage.innerHTML = `
-    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${feature ? " is-feature" : ""}${slide.story ? " is-story" : ""}${roomy ? " is-roomy" : ""}${slide.people && slide.people.length && !slide.award ? " has-people" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}" data-card="${slide.title}">
+    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${feature ? " is-feature" : ""}${slide.story ? " is-story" : ""}${roomy ? " is-roomy" : ""}${yearSlide ? " is-year" : ""}${peopleClass}${slide.nums && slide.nums.length ? " has-nums" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}" data-card="${slide.title}">
       ${slide.opening ? `<div class="opening-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ""}
       <p class="kicker">${slide.kicker}</p>
-      <h1>${slide.title}</h1>
-      ${feature ? `<div class="month-board">${hero}<div class="month-side"><b>${featureTitle}</b><span>${featureLabel}</span>${slide.featureNote ? `<p class="note">${slide.featureNote}</p>` : ""}</div></div>` : ""}
-      ${slide.award && !feature ? `<div class="award-board"><div class="award-figure">${hero}</div><div class="award-winner">${awardPeople}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div></div>` : ""}
-      ${slide.story ? `<div class="story-board">${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div>` : ""}
-      ${!slide.award && !feature && !slide.story ? `${hero}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${nums ? `<div class="nums">${nums}</div>` : ""}${slide.chart || ""}${people ? `<div class="people">${people}</div>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}` : ""}
+      ${yearSlide ? "" : `<h1>${slide.title}</h1>`}
+      ${feature ? `<div class="month-board"><div class="month-figure">${plaqueLights}${hero}<span>${featureLabel}</span></div><div class="month-side">${plaqueLights}<b>${featureTitle}</b><span>${featureLabel}</span>${slide.featureNote ? `<p class="note">${slide.featureNote}</p>` : ""}</div></div>` : ""}
+      ${slide.award && !feature ? `<div class="award-board"><div class="award-figure">${plaqueLights}${hero}</div><div class="award-winner">${plaqueLights}${awardPeople}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div></div>` : ""}
+      ${slide.story ? `<div class="story-board">${plaqueLights}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div>` : ""}
+      ${yearSlide ? `<div class="year-copy"><h1>${slide.title}</h1>${hero}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}</div><div class="nums">${nums}</div>` : ""}
+      ${!slide.award && !feature && !slide.story && !yearSlide ? `${hero}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${nums ? `<div class="nums">${nums}</div>` : ""}${slide.chart || ""}${people ? `<div class="people">${people}</div>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}` : ""}
       ${slide.opening ? `<div class="opening-lights opening-lights-low" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>` : ""}
     </article>
   `;
