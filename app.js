@@ -303,7 +303,7 @@ function barChart(items, kind) {
     const peakClass = item.value === peak && peak > 0 ? " is-peak" : "";
     const showValue = kind !== "weeks" || peakClass;
     const showLabel = kind !== "weeks" || item.label === "1" || Number(item.label) % 5 === 0 || peakClass;
-    return `<div class="chart-col${peakClass}" style="animation-delay:${0.015 * i}s" title="${item.title}">
+    return `<div class="chart-col${peakClass}" style="animation-delay:${0.035 * i}s" title="${item.title}">
       <span class="chart-value">${showValue ? fmt(item.value) : ""}</span>
       <span class="chart-track"><span class="chart-bar" style="height:${height}%"></span></span>
       <span class="chart-label">${showLabel ? item.label : ""}</span>
@@ -1116,7 +1116,7 @@ function animateCounts(root) {
     const target = Number(node.dataset.count);
     if (!Number.isFinite(target)) return;
     const start = performance.now();
-    const duration = 700;
+    const duration = 1800;
     const tick = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -1131,12 +1131,12 @@ function animateCounts(root) {
 function render() {
   const slide = slides[index];
   const nums = (slide.nums || []).map(([value, label], i) =>
-    `<div class="num" style="animation-delay:${0.04 * i}s"><b data-count="${value}">${fmt(value)}</b><span>${label}</span></div>`
+    `<div class="num" style="animation-delay:${0.08 * i}s"><b data-count="${value}">${fmt(value)}</b><span>${label}</span></div>`
   ).join("");
   const topValue = slide.rankPeople && slide.people && slide.people.length ? slide.people[0][2] : null;
   const people = (slide.people || []).map(([name, detail, value], i) => {
     const leader = slide.rankPeople && value === topValue;
-    return `<div class="person${leader ? " is-leader" : ""}" style="animation-delay:${0.03 * i}s">${leader ? `<svg class="crown" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15.2 3.4 6.2 8.2 10.4 12 3.2 15.8 10.4 20.6 6.2 22 15.2Z"/><rect x="2" y="14.4" width="20" height="2.4" rx="1"/></svg>` : ""}<b>${name}</b><span>${detail}</span></div>`;
+    return `<div class="person${leader ? " is-leader" : ""}" style="animation-delay:${0.06 * i}s">${leader ? `<svg class="crown" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15.2 3.4 6.2 8.2 10.4 12 3.2 15.8 10.4 20.6 6.2 22 15.2Z"/><rect x="2" y="14.4" width="20" height="2.4" rx="1"/></svg>` : ""}<b>${name}</b><span>${detail}</span></div>`;
   }).join("");
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
@@ -1172,8 +1172,8 @@ function burstSparks() {
   const bits = Array.from({ length: 28 }, () => ({
     x: canvas.width * (0.35 + Math.random() * 0.3),
     y: canvas.height * 0.28,
-    vx: (Math.random() - 0.5) * 6,
-    vy: -2 - Math.random() * 4,
+    vx: (Math.random() - 0.5) * 2.2,
+    vy: -0.8 - Math.random() * 1.4,
     life: 1,
     color: ["#f0c36a", "#ff7a70", "#3dbe86", "#8fd4ff"][Math.floor(Math.random() * 4)]
   }));
@@ -1183,8 +1183,8 @@ function burstSparks() {
     bits.forEach((bit) => {
       bit.x += bit.vx;
       bit.y += bit.vy;
-      bit.vy += 0.12;
-      bit.life -= 0.03;
+      bit.vy += 0.035;
+      bit.life -= 0.011;
       if (bit.life <= 0) return;
       alive = true;
       ctx.globalAlpha = Math.max(0, bit.life);
@@ -1260,7 +1260,7 @@ function startSnow() {
     x: Math.random(),
     y: Math.random(),
     r: 1 + Math.random() * 2.2,
-    s: 0.3 + Math.random() * 0.8
+    s: 0.28 + Math.random() * 0.42
   }));
   const resize = () => {
     canvas.width = window.innerWidth;
@@ -1272,8 +1272,8 @@ function startSnow() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "rgba(255,255,255,.78)";
     flakes.forEach((flake) => {
-      flake.y += flake.s / canvas.height * 8;
-      flake.x += Math.sin(flake.y * 12) * 0.0008;
+      flake.y += flake.s / canvas.height * 1.15;
+      flake.x += Math.sin(flake.y * 5) * 0.00028;
       if (flake.y > 1) flake.y = -0.02;
       ctx.beginPath();
       ctx.arc(flake.x * canvas.width, flake.y * canvas.height, flake.r, 0, Math.PI * 2);
