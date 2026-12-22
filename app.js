@@ -236,11 +236,15 @@ function rosterPeople(people, format) {
     .map((name) => [name, format(people[name])]);
 }
 
-function projectPeople(people, format) {
-  return ROSTER_LIST
+function projectPeople(people, format, total) {
+  const cards = ROSTER_LIST
     .filter((name) => people && people[name])
     .sort((a, b) => people[b] - people[a] || a.localeCompare(b, "ru"))
     .map((name) => [name, format(people[name]), people[name]]);
+  const shown = cards.reduce((sum, card) => sum + card[2], 0);
+  const other = (total || 0) - shown;
+  if (other > 0) cards.push(["Другие менеджеры", format(other), other]);
+  return cards;
 }
 
 function sumPeople(maps) {
@@ -477,7 +481,7 @@ function buildSlides(data) {
       hero: data.magnet.total,
       lead: "Сданы точки Магнита с приёмкой в 2026 году. У каждого своя цифра — просто чтобы сказать спасибо.",
       rankPeople: true,
-      people: projectPeople(data.magnet.people, points)
+      people: projectPeople(data.magnet.people, points, data.magnet.total)
     },
     {
       tone: "pine",
@@ -486,7 +490,7 @@ function buildSlides(data) {
       hero: data.apteka.total,
       lead: "Сданы аптеки Магнита с приёмкой в 2026 году. Спасибо всем, кто довёл аптеку до сдачи.",
       rankPeople: true,
-      people: projectPeople(data.apteka.people, pharmacies)
+      people: projectPeople(data.apteka.people, pharmacies, data.apteka.total)
     },
     {
       tone: "ice",
@@ -499,7 +503,7 @@ function buildSlides(data) {
         [data.lenta.sm, "СМ"]
       ],
       rankPeople: true,
-      people: projectPeople(data.lenta.people, points)
+      people: projectPeople(data.lenta.people, points, data.lenta.total)
     },
     {
       tone: "berry",
@@ -508,7 +512,7 @@ function buildSlides(data) {
       hero: data.metro.total,
       lead: "Приняты точки Метро с приёмкой в 2026 году. Спасибо за эти открытия.",
       rankPeople: true,
-      people: projectPeople(data.metro.people, points)
+      people: projectPeople(data.metro.people, points, data.metro.total)
     },
     {
       tone: "gold",
@@ -517,7 +521,7 @@ function buildSlides(data) {
       hero: data.ramen.total,
       lead: "Приняты точки Магнит-Рамен с датой приёмки в 2026 году. Спасибо за эти свои результаты.",
       rankPeople: true,
-      people: projectPeople(data.ramen.people, points)
+      people: projectPeople(data.ramen.people, points, data.ramen.total)
     },
     {
       tone: "gold",
@@ -526,7 +530,7 @@ function buildSlides(data) {
       hero: data.fasol.total,
       lead: "Приняты точки Фасоли с приёмкой в 2026 году. Спасибо за каждую закрытую точку.",
       rankPeople: true,
-      people: projectPeople(data.fasol.people, points)
+      people: projectPeople(data.fasol.people, points, data.fasol.total)
     },
     {
       tone: "pine",
@@ -535,7 +539,7 @@ function buildSlides(data) {
       hero: data.facade.total,
       lead: "Приняты фасадные точки Магнита с датой приёмки в 2026 году. Спасибо, фасады этого года уже приняты.",
       rankPeople: true,
-      people: projectPeople(data.facade.people, points)
+      people: projectPeople(data.facade.people, points, data.facade.total)
     },
     {
       tone: "ice",
@@ -544,7 +548,7 @@ function buildSlides(data) {
       hero: data.shelf.total,
       lead: "Приняты шелфбаннеры, закрытые в 2026 году. Спасибо за зал, который довели до приёмки.",
       rankPeople: true,
-      people: projectPeople(data.shelf.people, points)
+      people: projectPeople(data.shelf.people, points, data.shelf.total)
     },
     {
       tone: "berry",
@@ -553,7 +557,7 @@ function buildSlides(data) {
       hero: data.extra.total,
       lead: "Приняты точки ДО ДП ПЧ, закрытые в 2026 году. Спасибо за кассу, которую довели до приёмки.",
       rankPeople: true,
-      people: projectPeople(data.extra.people, points)
+      people: projectPeople(data.extra.people, points, data.extra.total)
     },
     {
       tone: "gold",
@@ -1134,7 +1138,7 @@ function render() {
   ).join("");
   const topValue = slide.rankPeople && slide.people && slide.people.length ? slide.people[0][2] : null;
   const people = (slide.people || []).map(([name, detail, value], i) => {
-    const leader = slide.rankPeople && value === topValue;
+    const leader = slide.rankPeople && name !== "Другие менеджеры" && value === topValue;
     return `<div class="person${leader ? " is-leader" : ""}" style="animation-delay:${0.06 * i}s">${leader ? `<svg class="crown" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15.2 3.4 6.2 8.2 10.4 12 3.2 15.8 10.4 20.6 6.2 22 15.2Z"/><rect x="2" y="14.4" width="20" height="2.4" rx="1"/></svg>` : ""}<b>${name}</b><span>${detail}</span></div>`;
   }).join("");
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
