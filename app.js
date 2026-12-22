@@ -236,6 +236,13 @@ function rosterPeople(people, format) {
     .map((name) => [name, format(people[name])]);
 }
 
+function projectPeople(people, format) {
+  return ROSTER_LIST
+    .filter((name) => people && people[name])
+    .sort((a, b) => people[b] - people[a] || a.localeCompare(b, "ru"))
+    .map((name) => [name, format(people[name]), people[name]]);
+}
+
 function sumPeople(maps) {
   const out = {};
   maps.forEach((people) => {
@@ -475,7 +482,8 @@ function buildSlides(data) {
       title: "Магнит",
       hero: data.magnet.total,
       lead: "Сданы точки Магнита, у которых и старт монтажа, и приёмка пришлись на 2026 год. У каждого своя цифра — просто чтобы сказать спасибо.",
-      people: rosterPeople(data.magnet.people, points),
+      rankPeople: true,
+      people: projectPeople(data.magnet.people, points),
       note: "Старты 2025 года в этот итог не входят. Общего зачёта здесь нет."
     },
     {
@@ -484,7 +492,8 @@ function buildSlides(data) {
       title: "Аптеки",
       hero: data.apteka.total,
       lead: "Сданы аптеки Магнита со стартом и приёмкой в 2026 году. Спасибо всем, кто довёл аптеку до сдачи.",
-      people: rosterPeople(data.apteka.people, pharmacies)
+      rankPeople: true,
+      people: projectPeople(data.apteka.people, pharmacies)
     },
     {
       tone: "ice",
@@ -496,7 +505,8 @@ function buildSlides(data) {
         [data.lenta.gm, "ГМ"],
         [data.lenta.sm, "СМ"]
       ],
-      people: rosterPeople(data.lenta.people, points)
+      rankPeople: true,
+      people: projectPeople(data.lenta.people, points)
     },
     {
       tone: "berry",
@@ -504,7 +514,8 @@ function buildSlides(data) {
       title: "Метро",
       hero: data.metro.total,
       lead: "Приняты точки Метро со стартом и приёмкой в 2026 году. Спасибо за эти открытия.",
-      people: rosterPeople(data.metro.people, points),
+      rankPeople: true,
+      people: projectPeople(data.metro.people, points),
       note: "Точку без даты старта в итог года не ставили."
     },
     {
@@ -513,7 +524,8 @@ function buildSlides(data) {
       title: "Рамен",
       hero: data.ramen.total,
       lead: "Приняты точки Магнит-Рамен с датой приёмки в 2026 году. Спасибо за эти свои результаты.",
-      people: rosterPeople(data.ramen.people, points),
+      rankPeople: true,
+      people: projectPeople(data.ramen.people, points),
       note: "Точку без даты приёмки в итог года не ставили."
     },
     {
@@ -522,7 +534,8 @@ function buildSlides(data) {
       title: "Фасоль",
       hero: data.fasol.total,
       lead: "Приняты точки Фасоли, у которых старт и приёмка относятся к 2026 году. Спасибо за каждую закрытую точку.",
-      people: rosterPeople(data.fasol.people, points)
+      rankPeople: true,
+      people: projectPeople(data.fasol.people, points)
     },
     {
       tone: "pine",
@@ -530,7 +543,8 @@ function buildSlides(data) {
       title: "Фасады",
       hero: data.facade.total,
       lead: "Приняты фасадные точки Магнита с датой монтажа и датой приёмки в 2026 году. Спасибо, фасады этого года уже приняты.",
-      people: rosterPeople(data.facade.people, points),
+      rankPeople: true,
+      people: projectPeople(data.facade.people, points),
       note: "Принятые точки без даты приёмки в итог года не входят."
     },
     {
@@ -539,7 +553,8 @@ function buildSlides(data) {
       title: "Шелфбаннеры",
       hero: data.shelf.total,
       lead: "Приняты шелфбаннеры, закрытые в 2026 году. Спасибо за зал, который довели до приёмки.",
-      people: rosterPeople(data.shelf.people, points)
+      rankPeople: true,
+      people: projectPeople(data.shelf.people, points)
     },
     {
       tone: "berry",
@@ -547,7 +562,8 @@ function buildSlides(data) {
       title: "ДО ДП ПЧ",
       hero: data.extra.total,
       lead: "Приняты точки ДО ДП ПЧ, закрытые в 2026 году. Спасибо за кассу, которую довели до приёмки.",
-      people: rosterPeople(data.extra.people, points)
+      rankPeople: true,
+      people: projectPeople(data.extra.people, points)
     },
     {
       tone: "gold",
@@ -1132,9 +1148,11 @@ function render() {
   const nums = (slide.nums || []).map(([value, label], i) =>
     `<div class="num" style="animation-delay:${0.04 * i}s"><b data-count="${value}">${fmt(value)}</b><span>${label}</span></div>`
   ).join("");
-  const people = (slide.people || []).map(([name, detail], i) =>
-    `<div class="person" style="animation-delay:${0.03 * i}s"><b>${name}</b><span>${detail}</span></div>`
-  ).join("");
+  const topValue = slide.rankPeople && slide.people && slide.people.length ? slide.people[0][2] : null;
+  const people = (slide.people || []).map(([name, detail, value], i) => {
+    const leader = slide.rankPeople && value === topValue;
+    return `<div class="person${leader ? " is-leader" : ""}" style="animation-delay:${0.03 * i}s">${leader ? `<svg class="crown" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15.2 3.4 6.2 8.2 10.4 12 3.2 15.8 10.4 20.6 6.2 22 15.2Z"/><rect x="2" y="14.4" width="20" height="2.4" rx="1"/></svg>` : ""}<b>${name}</b><span>${detail}</span></div>`;
+  }).join("");
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
   document.body.classList.toggle("is-opening", !!slide.opening);
