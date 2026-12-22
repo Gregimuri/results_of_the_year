@@ -193,14 +193,12 @@ const snapshot = {
 };
 
 let slides = [];
-let sourceNote = "Показан сохранённый срез.";
 let index = 0;
 let motion = "next";
 
 const stage = document.getElementById("stage");
 const garland = document.getElementById("garland");
 const counter = document.getElementById("counter");
-const source = document.getElementById("source");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -450,9 +448,7 @@ function buildSlides(data) {
         [w.fact, "фактические выходы"],
         [w.accepted, "фотоотчёты приняты"]
       ],
-      note: data.weeklySaved
-        ? `Показан сохранённый срез недель 2026 года: сейчас лист «Сводный отчет» открыт не на 2026 годе. Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
-        : `Это свод недель 2026 года. Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
+      note: `Монтаж Магнита ДП/ПЧ в этот свод не входит. ${weekTail}`
     },
     {
       tone: "berry",
@@ -460,10 +456,7 @@ function buildSlides(data) {
       title: "Самая яркая неделя",
       hero: w.peakFact,
       lead: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов. Вот это был ритм.`,
-      nums: [[w.peakFact, "выходов за неделю"]],
-      note: data.weeklySaved
-        ? "Цифра из сохранённого среза недельного свода 2026."
-        : "Цифра из недельного свода 2026."
+      nums: [[w.peakFact, "выходов за неделю"]]
     },
     {
       tone: "ice",
@@ -471,10 +464,7 @@ function buildSlides(data) {
       title: "Ритм выходов",
       hero: null,
       lead: "Так отдел шёл по неделям 2026 года. Каждый столбик — фактические выходы одной недели.",
-      chart: weeklyChart(w),
-      note: w.year === 2026 && data.weeklySaved
-        ? "Источник: сохранённый срез недельного свода 2026, лист «Сводный отчет». Сейчас этот лист открыт не на 2026 годе, поэтому ритм взят из последнего сохранённого среза."
-        : "Источник: недельный свод 2026, лист «Сводный отчет», фактические выходы по неделям."
+      chart: weeklyChart(w)
     },
     {
       tone: "gold",
@@ -563,7 +553,7 @@ function buildSlides(data) {
       hero: null,
       lead: "Закрытые точки календарного 2026 по месяцу приёмки. Сервис в этот ритм не входит.",
       chart: monthChart(data.pointMonths),
-      note: "Источник: листы точек первой таблицы. В столбик месяца входят точки, у которых старт или монтаж и приёмка стоят в 2026 году."
+      note: "В столбик месяца входят точки, у которых старт или монтаж и приёмка стоят в 2026 году."
     },
     {
       tone: "pine",
@@ -601,7 +591,7 @@ function buildSlides(data) {
       hero: null,
       lead: "Успешные звонки менеджеров текущего списка по месяцам 2026 года. Это связь, не фотоотчёты.",
       chart: monthChart(data.callMonths),
-      note: "Источник: лист «СПРАВОЧНИК» таблицы звонков и задач, месячные строки января–декабря 2026, только текущий список. Декабрь в выгрузке дошёл до 21 декабря."
+      note: "Считаются месячные строки января–декабря 2026. Декабрь в выгрузке дошёл до 21 декабря."
     },
     {
       tone: "ice",
@@ -1157,7 +1147,6 @@ function render() {
     </article>
   `;
   counter.textContent = `${index + 1} / ${slides.length}`;
-  source.textContent = sourceNote;
   prev.disabled = index === 0;
   next.disabled = index === slides.length - 1;
   renderGarland();
@@ -1209,9 +1198,8 @@ function go(nextIndex) {
   render();
 }
 
-function applySlice(data, note) {
+function applySlice(data) {
   slides = buildSlides(data);
-  sourceNote = note;
   render();
 }
 
@@ -1293,15 +1281,13 @@ stage.addEventListener("touchend", (event) => {
 
 startSnow();
 const stored = readStoredSlice();
-applySlice(stored || snapshot, stored ? "Показан последний сохранённый срез. Проверяю сводные таблицы…" : "Показан сохранённый срез. Проверяю сводные таблицы…");
+applySlice(stored || snapshot);
 stage.focus();
 
 loadLiveSlice().then((live) => {
   localStorage.setItem(STORE_KEY, JSON.stringify(live));
-  applySlice(live, live.weeklySaved
-    ? "Точки, сервис и связь обновлены из сводных таблиц. Недельный свод сейчас не на 2026 годе, показан сохранённый срез 2026."
-    : "Цифры обновлены из сводных таблиц.");
+  applySlice(live);
 }).catch(() => {
   const fallback = readStoredSlice() || snapshot;
-  applySlice(fallback, "Таблица недоступна. Показан последний сохранённый срез.");
+  applySlice(fallback);
 });
