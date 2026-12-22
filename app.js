@@ -368,6 +368,7 @@ function nominationSlides(data) {
       tone: "gold",
       kicker: "Праздничный блок",
       title: "Именные огоньки",
+      story: true,
       hero: null,
       lead: "Дальше зажигаем номинации. В каждой — человек и его собственная цифра. Общего зачёта нет, сравнивать никого не будем: просто скажем спасибо за закрытую работу."
     },
@@ -379,8 +380,9 @@ function nominationSlides(data) {
       kicker: "Новогодняя номинация",
       title: "Самый продуктивный месяц",
       hero: bestMonthValue,
-      lead: monthNames.join(" и "),
-      nums: [[bestMonthValue, "закрытых точек"]]
+      feature: true,
+      featureTitle: monthNames.join(" и "),
+      featureLabel: "закрытых точек"
     },
     awardSlide("ice", "Самый звонкий голос года", leaders(data.calls.people, (item) => (item && item.calls) || 0), callsWord, "Больше всего успешных звонков за месяцы 2026 года. Спасибо, что держали связь."),
     awardSlide("gold", "Огни Магнита", leaders(data.magnet.people, (value) => value || 0), points, "Больше всего сданных точек Магнита с приёмкой в 2026. Спасибо за эти открытия."),
@@ -457,6 +459,7 @@ function buildSlides(data) {
       tone: "pine",
       kicker: "Недельный свод",
       title: "Год в цифрах",
+      roomy: true,
       hero: w.fact,
       lead: `Какой год получился. В недельном своде запланировали ${fmt(w.plan)} выхода и сделали ${fmt(w.fact)}. Принято ${fmt(w.accepted)} фотоотчётов. Спасибо всей команде за эти выходы.`,
       nums: [
@@ -470,8 +473,10 @@ function buildSlides(data) {
       kicker: "Недельный свод",
       title: "Самая яркая неделя",
       hero: w.peakFact,
-      lead: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов. Вот это был ритм.`,
-      nums: [[w.peakFact, "выходов за неделю"]]
+      feature: true,
+      featureTitle: weekLabel(w.peakWeek),
+      featureLabel: "выходов за неделю",
+      featureNote: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов. Вот это был ритм.`
     },
     {
       tone: "ice",
@@ -630,6 +635,7 @@ function buildSlides(data) {
       tone: "berry",
       kicker: "Финал",
       title: "С Новым годом",
+      story: true,
       hero: null,
       lead: "Спасибо проектному отделу. Год сложился из точек, выездов, звонков и людей, которые по-доброму доводили свою работу до закрытия. С Новым годом, пусть следующий будет тёплым.",
       note: "НПК ЭДТЕХ СОЛЮШНС итоги 2026"
@@ -1147,18 +1153,22 @@ function render() {
   }).join("");
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
 
+  const fewPeople = (slide.people || []).length > 0 && (slide.people || []).length <= 12;
+  const feature = !!(slide.feature || slide.monthFeature);
+  const roomy = !!(!feature && !slide.story && (slide.roomy || (!slide.award && !slide.chart && !slide.opening && fewPeople)));
+  const featureTitle = slide.featureTitle || slide.lead || "";
+  const featureLabel = slide.featureLabel || (slide.nums && slide.nums[0] ? slide.nums[0][1] : "закрытых точек");
+  const awardPeople = slide.award && slide.people ? slide.people.map(([name, detail]) => `<div class="award-person"><b>${name}</b><span>${detail}</span></div>`).join("") : "";
   document.body.classList.toggle("is-opening", !!slide.opening);
   stage.innerHTML = `
-    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}" data-card="${slide.title}">
+    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${feature ? " is-feature" : ""}${slide.story ? " is-story" : ""}${roomy ? " is-roomy" : ""}${slide.people && slide.people.length && !slide.award ? " has-people" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}" data-card="${slide.title}">
       ${slide.opening ? `<div class="opening-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ""}
       <p class="kicker">${slide.kicker}</p>
       <h1>${slide.title}</h1>
-      ${hero}
-      ${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}
-      ${nums ? `<div class="nums">${nums}</div>` : ""}
-      ${slide.chart || ""}
-      ${people ? `<div class="people">${people}</div>` : ""}
-      ${slide.note ? `<p class="note">${slide.note}</p>` : ""}
+      ${feature ? `<div class="month-board">${hero}<div class="month-side"><b>${featureTitle}</b><span>${featureLabel}</span>${slide.featureNote ? `<p class="note">${slide.featureNote}</p>` : ""}</div></div>` : ""}
+      ${slide.award && !feature ? `<div class="award-board"><div class="award-figure">${hero}</div><div class="award-winner">${awardPeople}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div></div>` : ""}
+      ${slide.story ? `<div class="story-board">${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div>` : ""}
+      ${!slide.award && !feature && !slide.story ? `${hero}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${nums ? `<div class="nums">${nums}</div>` : ""}${slide.chart || ""}${people ? `<div class="people">${people}</div>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}` : ""}
       ${slide.opening ? `<div class="opening-lights opening-lights-low" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>` : ""}
     </article>
   `;
