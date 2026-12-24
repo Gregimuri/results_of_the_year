@@ -32,18 +32,21 @@
     <header class="top">
       <div>
         <p class="brand">НПК ЭДТЕХ СОЛЮШНС</p>
-        <p class="sheet-name">Итоги года 2026</p>
+        <p class="sheet-name" id="chapter">Начало</p>
       </div>
-      <p class="counter" id="counter">1 / 42</p>
+      <div class="progress-meta">
+        <p class="chapter-step" id="chapter-step">1 / 1</p>
+        <p class="counter" id="counter">1 / 34</p>
+      </div>
     </header>
 
-    <nav class="garland" id="garland" aria-label="Карточки итогов"></nav>
+    <nav class="chapters" id="chapters" aria-label="Главы показа"></nav>
+    <div class="progress" id="progress" aria-hidden="true"><span></span></div>
 
     <main class="stage" id="stage" tabindex="0"></main>
 
     <footer class="bar">
       <button type="button" id="prev">Назад</button>
-      <p class="hint">Листайте стрелками, пробелом или свайпом — каждый огонёк загорается сам</p>
       <button type="button" id="next">Дальше</button>
     </footer>
   </div>

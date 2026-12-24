@@ -197,7 +197,10 @@ let index = 0;
 let motion = "next";
 
 const stage = document.getElementById("stage");
-const garland = document.getElementById("garland");
+const chaptersNav = document.getElementById("chapters");
+const chapterLabel = document.getElementById("chapter");
+const chapterStep = document.getElementById("chapter-step");
+const progressBar = document.querySelector("#progress span");
 const counter = document.getElementById("counter");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
@@ -243,15 +246,16 @@ function rankedPeople(people, format, valueOf) {
     .map((name) => [name, format(valueOf(people[name])), valueOf(people[name])]);
 }
 
-function projectPeople(people, format, total) {
-  const cards = ROSTER_LIST
+function projectPeople(people, format) {
+  return ROSTER_LIST
     .filter((name) => people && people[name])
     .sort((a, b) => people[b] - people[a] || a.localeCompare(b, "ru"))
     .map((name) => [name, format(people[name]), people[name]]);
-  const shown = cards.reduce((sum, card) => sum + card[2], 0);
-  const other = (total || 0) - shown;
-  if (other > 0) cards.push(["Другие менеджеры", format(other), other]);
-  return cards;
+}
+
+function restCount(people, total) {
+  const shown = (people || []).reduce((sum, card) => sum + (card[2] || 0), 0);
+  return Math.max(0, (total || 0) - shown);
 }
 
 function sumPeople(maps) {
@@ -288,7 +292,7 @@ function awardSlide(tone, title, result, format, praise) {
   return {
     tone,
     award: true,
-    kicker: "Новогодняя номинация",
+    kicker: "Номинация",
     title,
     hero: result.value,
     lead: names,
@@ -325,11 +329,11 @@ function barChart(items, kind) {
     const showValue = kind !== "weeks" || peakClass;
     const week = Number(item.label);
     const nearPeak = kind === "weeks" && items.some((other) => other.value === peak && peak > 0 && Math.abs(Number(other.label) - week) === 1);
-    const showLabel = kind !== "weeks" || item.label === "1" || (week % 5 === 0 && !nearPeak) || peakClass;
+    const showLabel = kind !== "weeks" || item.label === "1" || (week % 10 === 0 && !nearPeak) || peakClass;
     return `<div class="chart-col${peakClass}" style="animation-delay:${0.035 * i}s" title="${item.title}">
       <span class="chart-value">${showValue ? fmt(item.value) : ""}</span>
       <span class="chart-track"><span class="chart-bar" style="height:${height}%"></span></span>
-      <span class="chart-label">${showLabel ? item.label : ""}</span>
+      <span class="chart-label">${showLabel ? (kind === "weeks" && peakClass ? `${item.label} нед.` : item.label) : ""}</span>
     </div>`;
   }).join("");
   return `<div class="chart chart-${kind}" role="img" aria-label="${kind === "weeks" ? "Фактические выходы по неделям 2026 года" : "Значения по месяцам 2026 года"}"><div class="chart-plot">${cols}</div></div>`;
@@ -372,69 +376,81 @@ function nominationSlides(data) {
   const monthNames = Object.keys(months)
     .filter((month) => months[month] === bestMonthValue && bestMonthValue > 0)
     .map((month) => MONTHS[Number(month)]);
+  const personal = [
+    ["Свой кассовый результат", "Быкова Анастасия", (data.extra.people && data.extra.people["Быкова Анастасия"]) || 0, points],
+    ["Своя линия связи", "Коноверова Алиса", callValue(data, "Коноверова Алиса", "calls"), callsWord],
+    ["Свой сервисный огонёк", "Федорцова Карина", (data.service.people && data.service.people["Федорцова Карина"]) || 0, requests],
+    ["Свои открытия Магнита", "Лыкова Татьяна", (data.magnet.people && data.magnet.people["Лыкова Татьяна"]) || 0, points],
+    ["Свой выход на связь", "Брилиантов Антон", callValue(data, "Брилиантов Антон", "calls"), callsWord],
+    ["Свои закрытые задачи", "Крючкова Полина", callValue(data, "Крючкова Полина", "tasks"), tasksWord],
+    ["Свой задачный результат", "Плюснина Дарья", callValue(data, "Плюснина Дарья", "tasks"), tasksWord],
+    ["Свои сервисные решения", "Колосок Анастасия", (data.service.people && data.service.people["Колосок Анастасия"]) || 0, requests]
+  ].filter((item) => item[2]).map(([title, name, value, format]) => [title, name, format(value), value]);
+  const personalSlides = [];
+  for (let i = 0; i < personal.length; i += 4) {
+    personalSlides.push({
+      tone: i ? "ice" : "pine",
+      kicker: "Номинации",
+      title: "Свои результаты",
+      personal: personal.slice(i, i + 4)
+    });
+  }
   return [
     {
       tone: "gold",
-      kicker: "Праздничный блок",
+      kicker: "Номинации",
       title: "Именные огоньки",
       story: true,
       hero: null,
-      lead: "Дальше зажигаем номинации. В каждой — человек и его собственная цифра. Общего зачёта нет, сравнивать никого не будем: просто скажем спасибо за закрытую работу."
+      lead: "Дальше — люди и их собственная работа. Скажем спасибо за закрытый год."
     },
-    awardSlide("gold", "Самый большой урожай точек", leaders(pointTotals, (value) => value || 0), points, "Закрытые точки без сервиса с приёмкой в 2026 году. Спасибо за этот урожай."),
-    awardSlide("berry", "Сервисный огонёк года", leaders(data.service.people, (value) => value || 0), requests, "Больше всего решённых сервисных заявок сверки с Магнитом, с датой закрытия в 2026. Спасибо, что доводили выезды до решения."),
+    awardSlide("gold", "Самый большой урожай точек", leaders(pointTotals, (value) => value || 0), points, "Спасибо за этот урожай."),
+    awardSlide("berry", "Сервисный огонёк года", leaders(data.service.people, (value) => value || 0), requests, "Спасибо, что доводили выезды до решения."),
     {
       tone: "pine",
       award: true,
-      kicker: "Новогодняя номинация",
+      kicker: "Номинация",
       title: "Самый продуктивный месяц",
       hero: bestMonthValue,
       feature: true,
       featureTitle: monthNames.join(" и "),
       featureLabel: "закрытых точек"
     },
-    awardSlide("ice", "Самый звонкий голос года", leaders(data.calls.people, (item) => (item && item.calls) || 0), callsWord, "Больше всего успешных звонков за месяцы 2026 года. Спасибо, что держали связь."),
-    awardSlide("gold", "Огни Магнита", leaders(data.magnet.people, (value) => value || 0), points, "Больше всего сданных точек Магнита с приёмкой в 2026. Спасибо за эти открытия."),
-    awardSlide("pine", "Аптечная гирлянда", leaders(data.apteka.people, (value) => value || 0), pharmacies, "Больше всего сданных аптек Магнита с приёмкой в 2026. Спасибо за эту заботливую работу."),
-    awardSlide("berry", "Тёплые точки Фасоли", leaders(data.fasol.people, (value) => value || 0), points, "Больше всего принятых точек Фасоли с приёмкой в 2026. Спасибо за этот результат."),
-    awardSlide("ice", "Фасадный блеск", leaders(data.facade.people, (value) => value || 0), points, "Больше всего принятых фасадов с приёмкой в 2026. Спасибо, фасады засияли."),
-    awardSlide("gold", "Полки в огоньках", leaders(data.shelf.people, (value) => value || 0), points, "Больше всего принятых шелфбаннеров в 2026. Спасибо за зал, который собрали до приёмки."),
-    awardSlide("pine", "Касса, которая зажглась", leaders(data.extra.people, (value) => value || 0), points, "Больше всего принятых точек ДО ДП ПЧ в 2026. Спасибо за закрытые кассовые точки."),
-    awardSlide("berry", "Гипермаркеты Ленты", leaders(data.lentaGmPeople || {}, (value) => value || 0), points, "Больше всего точек Ленты формата ГМ с приёмкой в 2026. Спасибо за эти большие открытия."),
-    awardSlide("ice", "Исходящий праздничный звонок", leaders(data.calls.people, (item) => (item && item.outgoing) || 0), callsWord, "Больше всего успешных исходящих звонков за 2026 год. Спасибо, что сами выходили на связь."),
-    awardSlide("gold", "Задачи, доведённые до конца", leaders(data.calls.people, (item) => (item && item.tasks) || 0), tasksWord, "Больше всего выполненных задач во второй таблице за 2026 год. Это не фотоотчёты первой таблицы. Спасибо за доведённые дела."),
-    ownAward("pine", "Свой кассовый результат", "Быкова Анастасия", (data.extra.people && data.extra.people["Быкова Анастасия"]) || 0, points, `${points((data.extra.people && data.extra.people["Быкова Анастасия"]) || 0)} ДО ДП ПЧ с приёмкой в 2026. Это её собственный результат. Спасибо за эти закрытые точки.`),
-    ownAward("ice", "Своя линия связи", "Коноверова Алиса", callValue(data, "Коноверова Алиса", "calls"), callsWord, `${callsWord(callValue(data, "Коноверова Алиса", "calls"))} за месяцы 2026 года. Это её собственная связь. Спасибо, что держала линию.`),
-    ownAward("berry", "Свой сервисный огонёк", "Федорцова Карина", (data.service.people && data.service.people["Федорцова Карина"]) || 0, requests, `${requests((data.service.people && data.service.people["Федорцова Карина"]) || 0)} с датой закрытия в 2026. Это её собственный сервис. Спасибо, что доводила выезды до решения.`),
-    ownAward("gold", "Свои открытия Магнита", "Лыкова Татьяна", (data.magnet.people && data.magnet.people["Лыкова Татьяна"]) || 0, points, `${points((data.magnet.people && data.magnet.people["Лыкова Татьяна"]) || 0)} Магнита с приёмкой в 2026. Это её собственный результат. Спасибо за эти открытия.`),
-    ownAward("ice", "Свой выход на связь", "Брилиантов Антон", callValue(data, "Брилиантов Антон", "calls"), callsWord, `${callsWord(callValue(data, "Брилиантов Антон", "calls"))} за месяцы 2026 года. Это его собственная связь. Спасибо, что был на связи.`),
-    ownAward("gold", "Свои закрытые задачи", "Крючкова Полина", callValue(data, "Крючкова Полина", "tasks"), tasksWord, `${tasksWord(callValue(data, "Крючкова Полина", "tasks"))} во второй таблице за 2026 год. Это её собственные задачи. Спасибо за доведённые дела.`),
-    ownAward("pine", "Свой задачный результат", "Плюснина Дарья", callValue(data, "Плюснина Дарья", "tasks"), tasksWord, `${tasksWord(callValue(data, "Плюснина Дарья", "tasks"))} во второй таблице за 2026 год. Это её собственные задачи. Спасибо за доведённые дела.`),
-    ownAward("berry", "Свои сервисные решения", "Колосок Анастасия", (data.service.people && data.service.people["Колосок Анастасия"]) || 0, requests, `${requests((data.service.people && data.service.people["Колосок Анастасия"]) || 0)} с датой закрытия в 2026. Это её собственный сервис. Спасибо за эти решения.`)
+    awardSlide("ice", "Самый звонкий голос года", leaders(data.calls.people, (item) => (item && item.calls) || 0), callsWord, "Спасибо, что держали связь."),
+    awardSlide("gold", "Огни Магнита", leaders(data.magnet.people, (value) => value || 0), points, "Спасибо за эти открытия."),
+    awardSlide("pine", "Аптечная гирлянда", leaders(data.apteka.people, (value) => value || 0), pharmacies, "Спасибо за эту работу."),
+    awardSlide("berry", "Тёплые точки Фасоли", leaders(data.fasol.people, (value) => value || 0), points, "Спасибо за этот результат."),
+    awardSlide("ice", "Фасадный блеск", leaders(data.facade.people, (value) => value || 0), points, "Спасибо, фасады засияли."),
+    awardSlide("gold", "Полки в огоньках", leaders(data.shelf.people, (value) => value || 0), points, "Спасибо за собранный зал."),
+    awardSlide("pine", "Касса, которая зажглась", leaders(data.extra.people, (value) => value || 0), points, "Спасибо за закрытые кассовые точки."),
+    awardSlide("berry", "Гипермаркеты Ленты", leaders(data.lentaGmPeople || {}, (value) => value || 0), points, "Спасибо за эти большие открытия."),
+    awardSlide("ice", "Исходящий праздничный звонок", leaders(data.calls.people, (item) => (item && item.outgoing) || 0), callsWord, "Спасибо, что сами выходили на связь."),
+    awardSlide("gold", "Задачи, доведённые до конца", leaders(data.calls.people, (item) => (item && item.tasks) || 0), tasksWord, "Спасибо за доведённые дела."),
+    ...personalSlides
   ].filter(Boolean);
 }
 
-function personalCards(data) {
-  return ROSTER_LIST.slice().sort((a, b) => a.localeCompare(b, "ru")).map((name) => {
-    const bits = [];
-    const add = (label, value, format) => {
-      if (value) bits.push(`${label}: ${format(value)}`);
-    };
-    add("Магнит", data.magnet.people[name], points);
-    add("аптеки", data.apteka.people[name], pharmacies);
-    add("Лента", data.lenta.people[name], points);
-    add("Метро", data.metro.people[name], points);
-    add("Рамен", data.ramen.people[name], points);
-    add("Фасоль", data.fasol.people[name], points);
-    add("фасады", data.facade.people[name], points);
-    add("шелфбаннеры", data.shelf.people[name], points);
-    add("ДО", data.extra.people[name], points);
-    add("сервис", data.service.people[name], requests);
-    const call = data.calls.people[name];
-    if (call && call.calls) bits.push(callsWord(call.calls));
-    if (call && call.tasks) bits.push(tasksWord(call.tasks));
-    return [name, bits.join(" · ") || "своих закрытых цифр пока нет — спасибо, что вы в команде"];
-  });
+function teamNames() {
+  return ROSTER_LIST.slice().sort((a, b) => a.localeCompare(b, "ru"));
+}
+
+function projectSlide(tone, title, total, people, format, extra) {
+  const ranked = projectPeople(people, format);
+  return {
+    tone,
+    kicker: "Точки",
+    title,
+    hero: total,
+    tags: extra && extra.tags,
+    rankPeople: true,
+    people: ranked,
+    rest: restCount(ranked, total),
+    restLabel: extra && extra.restLabel
+  };
+}
+
+function withChapter(chapter, list) {
+  return list.map((slide) => ({ ...slide, chapter }));
 }
 
 function buildSlides(data) {
@@ -448,198 +464,118 @@ function buildSlides(data) {
   };
   const w = data.weekly;
   return [
-    {
+    ...withChapter("Начало", [{
       tone: "gold",
       opening: true,
       kicker: "НПК ЭДТЕХ СОЛЮШНС",
       title: "Итоги года 2026",
+      lead: "Проектный отдел. Точки, выезды, звонки и люди этого года.",
       hero: null
-    },
-    {
+    }]),
+    ...withChapter("Год", [
+      {
+        tone: "pine",
+        kicker: "Год",
+        title: "Год в цифрах",
+        year: true,
+        hero: null,
+        nums: [
+          [w.plan, "план выходов"],
+          [w.fact, "фактические выходы"],
+          [w.accepted, "фотоотчёты приняты"]
+        ]
+      },
+      {
+        tone: "berry",
+        kicker: "Год",
+        title: "Самая яркая неделя",
+        hero: w.peakFact,
+        feature: true,
+        featureTitle: weekLabel(w.peakWeek),
+        featureLabel: "выходов за неделю"
+      },
+      {
+        tone: "ice",
+        kicker: "Год",
+        title: "Ритм выходов",
+        hero: null,
+        chart: weeklyChart(w)
+      }
+    ]),
+    ...withChapter("Точки", [
+      projectSlide("gold", "Магнит", data.magnet.total, data.magnet.people, points, { restLabel: points }),
+      projectSlide("pine", "Аптеки", data.apteka.total, data.apteka.people, pharmacies, { restLabel: pharmacies }),
+      projectSlide("ice", "Лента", data.lenta.total, data.lenta.people, points, {
+        restLabel: points,
+        tags: [`${fmt(data.lenta.gm)} ГМ`, `${fmt(data.lenta.sm)} СМ`]
+      }),
+      projectSlide("berry", "Метро", data.metro.total, data.metro.people, points, { restLabel: points }),
+      projectSlide("gold", "Рамен", data.ramen.total, data.ramen.people, points, { restLabel: points }),
+      projectSlide("gold", "Фасоль", data.fasol.total, data.fasol.people, points, { restLabel: points }),
+      projectSlide("pine", "Фасады", data.facade.total, data.facade.people, points, { restLabel: points }),
+      projectSlide("ice", "Шелфбаннеры", data.shelf.total, data.shelf.people, points, { restLabel: points }),
+      projectSlide("berry", "ДО ДП ПЧ", data.extra.total, data.extra.people, points, { restLabel: points }),
+      {
+        tone: "gold",
+        kicker: "Точки",
+        title: "Точки по месяцам",
+        hero: null,
+        chart: monthChart(data.pointMonths)
+      }
+    ]),
+    ...withChapter("Сервис", [{
       tone: "pine",
-      kicker: "Недельный свод",
-      title: "Год в цифрах",
-      roomy: true,
-      hero: w.fact,
-      lead: `Какой год получился. В недельном своде запланировали ${fmt(w.plan)} выхода и сделали ${fmt(w.fact)}. Принято ${fmt(w.accepted)} фотоотчётов. Спасибо всей команде за эти выходы.`,
-      nums: [
-        [w.plan, "план выходов"],
-        [w.fact, "фактические выходы"],
-        [w.accepted, "фотоотчёты приняты"]
-      ]
-    },
-    {
-      tone: "berry",
-      kicker: "Недельный свод",
-      title: "Самая яркая неделя",
-      hero: w.peakFact,
-      feature: true,
-      featureTitle: weekLabel(w.peakWeek),
-      featureLabel: "выходов за неделю",
-      featureNote: `Самая плотная неделя года — ${weekLabel(w.peakWeek)}: ${fmt(w.peakFact)} фактических выходов. Вот это был ритм.`
-    },
-    {
-      tone: "ice",
-      kicker: "Недельный свод",
-      title: "Ритм выходов",
-      hero: null,
-      lead: "Так отдел шёл по неделям 2026 года. Каждый столбик — фактические выходы одной недели.",
-      chart: weeklyChart(w)
-    },
-    {
-      tone: "gold",
-      kicker: "Точки 2026",
-      title: "Магнит",
-      hero: data.magnet.total,
-      lead: "Сданы точки Магнита с приёмкой в 2026 году. У каждого своя цифра — просто чтобы сказать спасибо.",
-      rankPeople: true,
-      people: projectPeople(data.magnet.people, points, data.magnet.total)
-    },
-    {
-      tone: "pine",
-      kicker: "Точки 2026",
-      title: "Аптеки",
-      hero: data.apteka.total,
-      lead: "Сданы аптеки Магнита с приёмкой в 2026 году. Спасибо всем, кто довёл аптеку до сдачи.",
-      rankPeople: true,
-      people: projectPeople(data.apteka.people, pharmacies, data.apteka.total)
-    },
-    {
-      tone: "ice",
-      kicker: "Точки 2026",
-      title: "Лента",
-      hero: data.lenta.total,
-      lead: `У точек Ленты дата приёмки стоит в 2026 году. Среди них ${fmt(data.lenta.gm)} гипермаркетов и ${fmt(data.lenta.sm)} супермаркетов. Спасибо за эти открытия.`,
-      nums: [
-        [data.lenta.gm, "ГМ"],
-        [data.lenta.sm, "СМ"]
-      ],
-      rankPeople: true,
-      people: projectPeople(data.lenta.people, points, data.lenta.total)
-    },
-    {
-      tone: "berry",
-      kicker: "Точки 2026",
-      title: "Метро",
-      hero: data.metro.total,
-      lead: "Приняты точки Метро с приёмкой в 2026 году. Спасибо за эти открытия.",
-      rankPeople: true,
-      people: projectPeople(data.metro.people, points, data.metro.total)
-    },
-    {
-      tone: "gold",
-      kicker: "Точки 2026",
-      title: "Рамен",
-      hero: data.ramen.total,
-      lead: "Приняты точки Магнит-Рамен с датой приёмки в 2026 году. Спасибо за эти свои результаты.",
-      rankPeople: true,
-      people: projectPeople(data.ramen.people, points, data.ramen.total)
-    },
-    {
-      tone: "gold",
-      kicker: "Точки 2026",
-      title: "Фасоль",
-      hero: data.fasol.total,
-      lead: "Приняты точки Фасоли с приёмкой в 2026 году. Спасибо за каждую закрытую точку.",
-      rankPeople: true,
-      people: projectPeople(data.fasol.people, points, data.fasol.total)
-    },
-    {
-      tone: "pine",
-      kicker: "Точки 2026",
-      title: "Фасады",
-      hero: data.facade.total,
-      lead: "Приняты фасадные точки Магнита с датой приёмки в 2026 году. Спасибо, фасады этого года уже приняты.",
-      rankPeople: true,
-      people: projectPeople(data.facade.people, points, data.facade.total)
-    },
-    {
-      tone: "ice",
-      kicker: "Точки 2026",
-      title: "Шелфбаннеры",
-      hero: data.shelf.total,
-      lead: "Приняты шелфбаннеры, закрытые в 2026 году. Спасибо за зал, который довели до приёмки.",
-      rankPeople: true,
-      people: projectPeople(data.shelf.people, points, data.shelf.total)
-    },
-    {
-      tone: "berry",
-      kicker: "Точки 2026",
-      title: "ДО ДП ПЧ",
-      hero: data.extra.total,
-      lead: "Приняты точки ДО ДП ПЧ, закрытые в 2026 году. Спасибо за кассу, которую довели до приёмки.",
-      rankPeople: true,
-      people: projectPeople(data.extra.people, points, data.extra.total)
-    },
-    {
-      tone: "gold",
-      kicker: "Точки 2026",
-      title: "Точки по месяцам",
-      hero: null,
-      lead: "Закрытые точки календарного 2026 по месяцу приёмки. Сервис в этот ритм не входит.",
-      chart: monthChart(data.pointMonths)
-    },
-    {
-      tone: "pine",
-      kicker: "Сверка с Магнитом",
+      kicker: "Сервис",
       title: "Сервис",
       hero: data.service.resolved,
-      lead: `В сверке с Магнитом в 2026 году созданы ${requests(data.service.created)}. С датой закрытия в 2026 решена ${requests(data.service.resolved)}. Спасибо за выезды, которые дошли до решения.`,
-      nums: [
-        [data.service.created, "созданы в 2026"],
-        [data.service.resolved, "решены в 2026"]
-      ],
+      tags: [`созданы ${fmt(data.service.created)}`],
       rankPeople: true,
       people: rankedPeople(data.service.people, requests, (value) => value || 0)
-    },
-    {
-      tone: "gold",
-      kicker: "Таблица звонков и задач",
-      title: "Звонки",
-      hero: data.calls.successful,
-      lead: `За месяцы 2026 года у менеджеров текущего списка ${fmt(data.calls.successful)} успешных звонков. Это таблица связи, не фотоотчёты. Спасибо, что были на связи.`,
-      nums: [
-        [data.calls.incoming, "входящие успешные"],
-        [data.calls.outgoing, "исходящие успешные"]
-      ],
-      rankPeople: true,
-      people: rankedPeople(data.calls.people, callsWord, (item) => (item && item.calls) || 0)
-    },
-    {
-      tone: "pine",
-      kicker: "Таблица звонков и задач",
-      title: "Звонки по месяцам",
-      hero: null,
-      lead: "Успешные звонки менеджеров текущего списка по месяцам 2026 года. Это связь, не фотоотчёты.",
-      chart: monthChart(data.callMonths)
-    },
-    {
-      tone: "ice",
-      kicker: "Битрикс",
-      title: "Задачи в Битриксе",
-      hero: data.calls.tasksDone,
-      lead: `За месяцы 2026 года у менеджеров текущего списка выполнены ${tasksWord(data.calls.tasksDone)} в Битриксе. Это не фотоотчёты первой таблицы. Спасибо за доведённые дела.`,
-      rankPeople: true,
-      people: rankedPeople(data.calls.people, tasksWord, (item) => (item && item.tasks) || 0)
-    },
-    ...nominationSlides(data),
-    {
-      tone: "pine",
-      kicker: "Текущий список",
-      title: "Свои цифры",
-      hero: null,
-      lead: "Это не общий зачёт и не сравнение. У каждого менеджера — только свои закрытые точки, заявки и задачи 2026 года. Спасибо каждому за свою часть года.",
-      people: personalCards(data)
-    },
-    {
-      tone: "berry",
-      kicker: "Финал",
-      title: "С Новым годом",
-      story: true,
-      hero: null,
-      lead: "Спасибо проектному отделу. Год сложился из точек, выездов, звонков и людей, которые по-доброму доводили свою работу до закрытия. С Новым годом, пусть следующий будет тёплым.",
-      note: "НПК ЭДТЕХ СОЛЮШНС итоги 2026"
-    }
+    }]),
+    ...withChapter("Связь", [
+      {
+        tone: "gold",
+        kicker: "Связь",
+        title: "Звонки",
+        hero: data.calls.successful,
+        tags: [`входящие ${fmt(data.calls.incoming)}`, `исходящие ${fmt(data.calls.outgoing)}`],
+        rankPeople: true,
+        people: rankedPeople(data.calls.people, callsWord, (item) => (item && item.calls) || 0)
+      },
+      {
+        tone: "pine",
+        kicker: "Связь",
+        title: "Звонки по месяцам",
+        hero: null,
+        chart: monthChart(data.callMonths)
+      },
+      {
+        tone: "ice",
+        kicker: "Связь",
+        title: "Задачи в Битриксе",
+        hero: data.calls.tasksDone,
+        rankPeople: true,
+        people: rankedPeople(data.calls.people, tasksWord, (item) => (item && item.tasks) || 0)
+      }
+    ]),
+    ...withChapter("Номинации", nominationSlides(data)),
+    ...withChapter("Финал", [
+      {
+        tone: "pine",
+        kicker: "Команда",
+        title: "Спасибо каждому",
+        team: teamNames()
+      },
+      {
+        tone: "berry",
+        finale: true,
+        kicker: "НПК ЭДТЕХ СОЛЮШНС",
+        title: "С Новым годом",
+        story: true,
+        hero: null,
+        lead: "Спасибо проектному отделу. Пусть следующий год будет тёплым."
+      }
+    ])
   ];
 }
 
@@ -1099,19 +1035,34 @@ async function loadLiveSlice() {
   };
 }
 
-function renderGarland() {
-  garland.innerHTML = "";
-  slides.forEach((slide, i) => {
+function chapterList() {
+  const names = [];
+  slides.forEach((slide) => {
+    if (!names.includes(slide.chapter)) names.push(slide.chapter);
+  });
+  return names;
+}
+
+function renderChapters() {
+  const names = chapterList();
+  const current = slides[index] ? slides[index].chapter : names[0];
+  chaptersNav.innerHTML = "";
+  names.forEach((name) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.dataset.tone = slide.tone;
-    button.title = slide.title;
-    button.setAttribute("aria-label", slide.title);
-    button.setAttribute("aria-current", i === index ? "true" : "false");
-    if (i <= index) button.classList.add("is-lit");
-    button.addEventListener("click", () => go(i));
-    garland.appendChild(button);
+    button.textContent = name;
+    button.setAttribute("aria-current", name === current ? "true" : "false");
+    button.addEventListener("click", () => {
+      const nextIndex = slides.findIndex((slide) => slide.chapter === name);
+      if (nextIndex >= 0) go(nextIndex);
+    });
+    chaptersNav.appendChild(button);
   });
+  const chapterSlides = slides.filter((slide) => slide.chapter === current);
+  const chapterIndex = chapterSlides.findIndex((slide) => slide === slides[index]) + 1;
+  chapterLabel.textContent = current || "Итоги года 2026";
+  chapterStep.textContent = `${chapterIndex} / ${chapterSlides.length}`;
+  if (progressBar) progressBar.style.width = `${((index + 1) / slides.length) * 100}%`;
 }
 
 function animateCounts(root) {
@@ -1132,49 +1083,59 @@ function animateCounts(root) {
   });
 }
 
+function rankingHtml(slide) {
+  const people = slide.people || [];
+  const max = people.reduce((best, item) => Math.max(best, Number(item[2]) || 0), 0);
+  const cols = people.length > 12 ? " is-three" : people.length > 8 ? " is-two" : "";
+  const rows = people.map(([name, detail, value], i) => {
+    const width = max ? Math.max(8, Math.round(((Number(value) || 0) / max) * 100)) : 0;
+    return `<div class="rank-row${i < 3 ? " is-top" : ""}" style="animation-delay:${0.04 * i}s">
+      <span class="rank-place">${i + 1}</span>
+      <div class="rank-main">
+        <b>${name}</b>
+        <span class="rank-track"><span class="rank-bar" style="width:${width}%"></span></span>
+      </div>
+      <span class="rank-value">${detail}</span>
+    </div>`;
+  }).join("");
+  const rest = slide.rest > 0 && slide.restLabel ? `<p class="note">Ещё ${slide.restLabel(slide.rest)} у других менеджеров</p>` : "";
+  return `<div class="rank${cols}">${rows}</div>${rest}`;
+}
+
 function render() {
   const slide = slides[index];
   const nums = (slide.nums || []).map(([value, label], i) =>
     `<div class="num" style="animation-delay:${0.08 * i}s"><b data-count="${value}">${fmt(value)}</b><span>${label}</span></div>`
   ).join("");
-  const topValue = slide.rankPeople && slide.people && slide.people.length ? slide.people[0][2] : null;
-  const people = (slide.people || []).map(([name, detail, value], i) => {
-    const leader = slide.rankPeople && name !== "Другие менеджеры" && value === topValue;
-    return `<div class="person${leader ? " is-leader" : ""}" style="animation-delay:${0.06 * i}s">${leader ? `<svg class="crown" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15.2 3.4 6.2 8.2 10.4 12 3.2 15.8 10.4 20.6 6.2 22 15.2Z"/><rect x="2" y="14.4" width="20" height="2.4" rx="1"/></svg>` : ""}<b>${name}</b><span>${detail}</span></div>`;
-  }).join("");
+  const tags = (slide.tags || []).map((tag) => `<span class="tag">${tag}</span>`).join("");
   const hero = slide.hero == null ? "" : `<p class="hero-number" data-count="${slide.hero}">${fmt(slide.hero)}</p>`;
-
-  const peopleCount = (slide.people || []).length;
-  const fewPeople = peopleCount > 0 && peopleCount <= 12;
-  const feature = !!(slide.feature || slide.monthFeature);
-  const roomy = !!(!feature && !slide.story && (slide.roomy || (!slide.award && !slide.chart && !slide.opening && fewPeople)));
-  const featureTitle = slide.featureTitle || slide.lead || "";
-  const featureLabel = slide.featureLabel || (slide.nums && slide.nums[0] ? slide.nums[0][1] : "закрытых точек");
-  const awardPeople = slide.award && slide.people ? slide.people.map(([name, detail]) => `<div class="award-person"><b>${name}</b><span>${detail}</span></div>`).join("") : "";
-  const plaqueLights = `<div class="plaque-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>`;
-  const longPeople = (slide.people || []).some(([, detail]) => String(detail || "").length > 28);
-  const peopleClass = !slide.award && peopleCount ? ` has-people${longPeople ? " people-wide" : peopleCount <= 6 ? " people-few" : peopleCount <= 12 ? " people-mid" : " people-many"}` : "";
-  const yearSlide = !!(slide.roomy && slide.nums && slide.nums.length && !peopleCount && !slide.award && !feature && !slide.story);
+  const awardNames = slide.award && slide.people ? slide.people.map(([name]) => `<p class="award-name">${name}</p>`).join("") : "";
+  const personal = (slide.personal || []).map(([title, name, detail], i) =>
+    `<div class="personal-row" style="animation-delay:${0.06 * i}s"><span>${title}</span><b>${name}</b><strong>${detail}</strong></div>`
+  ).join("");
+  const team = (slide.team || []).map((name, i) => `<span class="team-name" style="animation-delay:${0.03 * i}s">${name}</span>`).join("");
+  const festive = !!(slide.opening || slide.finale);
   document.body.classList.toggle("is-opening", !!slide.opening);
+  document.body.classList.toggle("is-festive", festive);
   stage.innerHTML = `
-    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${feature ? " is-feature" : ""}${slide.story ? " is-story" : ""}${roomy ? " is-roomy" : ""}${yearSlide ? " is-year" : ""}${peopleClass}${slide.nums && slide.nums.length ? " has-nums" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}" data-card="${slide.title}">
-      ${slide.opening ? `<div class="opening-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ""}
+    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${slide.feature ? " is-feature" : ""}${slide.story ? " is-story" : ""}${slide.year ? " is-year" : ""}${slide.people && slide.people.length && !slide.award ? " has-rank" : ""}${slide.personal ? " has-personal" : ""}${slide.team ? " has-team" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}${slide.finale ? " is-finale" : ""}" data-card="${slide.title}">
+      ${slide.opening || slide.finale ? `<div class="opening-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ""}
       <p class="kicker">${slide.kicker}</p>
-      ${yearSlide ? "" : `<h1>${slide.title}</h1>`}
-      ${feature ? `<div class="month-board"><div class="month-figure">${plaqueLights}${hero}<span>${featureLabel}</span></div><div class="month-side">${plaqueLights}<b>${featureTitle}</b><span>${featureLabel}</span>${slide.featureNote ? `<p class="note">${slide.featureNote}</p>` : ""}</div></div>` : ""}
-      ${slide.award && !feature ? `<div class="award-board"><div class="award-figure">${plaqueLights}${hero}</div><div class="award-winner">${plaqueLights}${awardPeople}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div></div>` : ""}
-      ${slide.story ? `<div class="story-board">${plaqueLights}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div>` : ""}
-      ${yearSlide ? `<div class="year-copy"><h1>${slide.title}</h1>${hero}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}</div><div class="nums">${nums}</div>` : ""}
-      ${!slide.award && !feature && !slide.story && !yearSlide ? `${hero}${slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}${nums ? `<div class="nums">${nums}</div>` : ""}${slide.chart || ""}${people ? `<div class="people">${people}</div>` : ""}${slide.note ? `<p class="note">${slide.note}</p>` : ""}` : ""}
-      ${slide.opening ? `<div class="opening-lights opening-lights-low" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>` : ""}
+      <h1>${slide.title}</h1>
+      ${slide.feature ? `<div class="feature-board"><p class="feature-title">${slide.featureTitle}</p>${hero}<p class="feature-label">${slide.featureLabel}</p></div>` : ""}
+      ${slide.award && !slide.feature ? `<div class="award-board">${hero}${awardNames}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div>` : ""}
+      ${slide.story && !slide.opening ? `<p class="lead">${slide.lead || ""}</p>` : ""}
+      ${slide.opening && slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}
+      ${slide.year ? `<div class="nums">${nums}</div>` : ""}
+      ${!slide.award && !slide.feature && !slide.story && !slide.year && !slide.opening ? `${hero}${tags ? `<div class="tags">${tags}</div>` : ""}${slide.chart || ""}${slide.people && slide.people.length ? rankingHtml(slide) : ""}${personal ? `<div class="personal">${personal}</div>` : ""}${team ? `<div class="team">${team}</div>` : ""}` : ""}
     </article>
   `;
   counter.textContent = `${index + 1} / ${slides.length}`;
   prev.disabled = index === 0;
   next.disabled = index === slides.length - 1;
-  renderGarland();
+  renderChapters();
   animateCounts(stage);
-  if (slide.award || slide.opening) burstSparks();
+  if (festive) burstSparks();
 }
 
 function companyNameZones() {
@@ -1240,6 +1201,7 @@ function go(nextIndex) {
 
 function applySlice(data) {
   slides = buildSlides(data);
+  if (index >= slides.length) index = Math.max(0, slides.length - 1);
   if (started) render();
 }
 
