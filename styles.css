@@ -287,12 +287,13 @@ body.is-opening .stage { padding-top: 12px; }
 .card.is-award,
 .card.is-feature {
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   text-align: center;
-  padding-top: 42px;
+  gap: 18px;
+  padding: 36px 40px;
   border-color: rgba(240, 195, 106, .42);
   background:
-    radial-gradient(circle at 50% 0%, rgba(240, 195, 106, .14), transparent 34%),
+    radial-gradient(circle at 50% 42%, rgba(240, 195, 106, .16), transparent 38%),
     #122033;
 }
 
@@ -328,16 +329,18 @@ body.is-opening .stage { padding-top: 12px; }
 
 .card.is-award h1,
 .card.is-feature h1 {
-  max-width: 18ch;
+  max-width: 16ch;
   margin: 0 auto;
+  font-size: clamp(32px, 4.2vw, 54px);
 }
 
 .card.is-award .award-board,
 .card.is-feature .feature-board {
-  width: min(720px, 100%);
-  margin-top: 8px;
-  padding-top: 18px;
+  width: min(760px, 100%);
+  margin-top: 4px;
+  padding-top: 20px;
   border-top: 1px solid rgba(240, 195, 106, .22);
+  gap: 14px;
 }
 
 .card.is-opening,
@@ -479,20 +482,25 @@ h1 {
 .award-name {
   margin: 0;
   font-family: Unbounded, Manrope, sans-serif;
-  font-size: clamp(28px, 4vw, 52px);
+  font-size: clamp(32px, 4.4vw, 58px);
   line-height: 1.1;
 }
 
 .feature-label {
   margin: 0;
   color: var(--gold);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
 }
 
 .card.is-award .hero-number,
 .card.is-feature .hero-number {
-  font-size: clamp(72px, 10vw, 128px);
+  font-size: clamp(84px, 12vw, 148px);
+}
+
+.card.is-award .note,
+.card.is-feature .note {
+  font-size: 18px;
 }
 
 .note {
@@ -592,15 +600,17 @@ h1 {
 .personal {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
 }
 
 .personal-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 140px;
-  padding: 20px;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 24px;
   border-radius: 20px;
   background: rgba(255, 255, 255, .04);
   border: 1px solid rgba(255, 255, 255, .08);
@@ -763,7 +773,8 @@ h1 {
   .rank-value, .rank-track { grid-column: 2; }
   .rank, .card { scrollbar-width: thin; }
   .rank::-webkit-scrollbar, .card::-webkit-scrollbar { display: block; width: 4px; }
-  .card.is-award, .card.is-feature { padding-top: 28px; }
+  .card.is-award, .card.is-feature { padding: 28px 18px; }
+  .personal { grid-template-rows: none; }
   .welcome { padding: 18px 14px; }
   .welcome-card { min-height: 0; padding: 36px 18px 32px; border-radius: 28px; }
   .welcome h1 { font-size: clamp(32px, 10vw, 44px); }
