@@ -361,72 +361,53 @@ function monthChart(months) {
 
 slides = buildSlides(snapshot);
 
+function namedAward(tone, title, name, value, label) {
+  return {
+    tone,
+    award: true,
+    kicker: "Номинация",
+    title,
+    hero: value || null,
+    featureLabel: value ? label : "",
+    people: [[name, name]],
+    note: ""
+  };
+}
+
 function nominationSlides(data) {
-  const pointTotals = sumPeople([
-    data.magnet.people, data.apteka.people, data.lenta.people, data.metro.people, data.ramen.people,
-    data.fasol.people, data.facade.people, data.shelf.people, data.extra.people
-  ]);
-  const months = data.pointMonths || {};
-  let bestMonthValue = 0;
-  Object.keys(months).forEach((month) => {
-    const value = months[month];
-    if (value > bestMonthValue) bestMonthValue = value;
-  });
-  const monthNames = Object.keys(months)
-    .filter((month) => months[month] === bestMonthValue && bestMonthValue > 0)
-    .map((month) => MONTHS[Number(month)]);
-  const personal = [
-    ["Свой кассовый результат", "Быкова Анастасия", (data.extra.people && data.extra.people["Быкова Анастасия"]) || 0, points],
-    ["Своя линия связи", "Коноверова Алиса", callValue(data, "Коноверова Алиса", "calls"), callsWord],
-    ["Свой сервисный огонёк", "Федорцова Карина", (data.service.people && data.service.people["Федорцова Карина"]) || 0, requests],
-    ["Свои открытия Магнита", "Лыкова Татьяна", (data.magnet.people && data.magnet.people["Лыкова Татьяна"]) || 0, points],
-    ["Свой выход на связь", "Брилиантов Антон", callValue(data, "Брилиантов Антон", "calls"), callsWord],
-    ["Свои закрытые задачи", "Крючкова Полина", callValue(data, "Крючкова Полина", "tasks"), tasksWord],
-    ["Свой задачный результат", "Плюснина Дарья", callValue(data, "Плюснина Дарья", "tasks"), tasksWord],
-    ["Свои сервисные решения", "Колосок Анастасия", (data.service.people && data.service.people["Колосок Анастасия"]) || 0, requests]
-  ].filter((item) => item[2]).map(([title, name, value, format]) => [title, name, format(value), value]);
-  const personalSlides = [];
-  for (let i = 0; i < personal.length; i += 4) {
-    personalSlides.push({
-      tone: i ? "ice" : "pine",
-      kicker: "Номинации",
-      title: "Свои результаты",
-      personal: personal.slice(i, i + 4)
-    });
-  }
+  const tones = ["gold", "pine", "berry", "ice"];
+  const awards = [
+    ["Самый большой МАГНИТ для точек", "Казак Светлана", (data.magnet.people && data.magnet.people["Казак Светлана"]) || 0, "точек Магнита"],
+    ["СЕРВИС на высшем уровне", "Майшева София", (data.service.people && data.service.people["Майшева София"]) || 0, "сервисных заявок"],
+    ["Вся соль в ФАСОЛИ", "Муха Екатерина", (data.fasol.people && data.fasol.people["Муха Екатерина"]) || 0, "точек Фасоли"],
+    ["ФАСАД нашего отдела", "Ивашнева Анастасия", (data.facade.people && data.facade.people["Ивашнева Анастасия"]) || 0, "фасадов"],
+    ["ПрЕММиальный ТОшник", "Гончарова Диана", (data.service.people && data.service.people["Гончарова Диана"]) || 0, "сервисных заявок"],
+    ["Без неДОчетов", "Пузикова Ева", (data.extra.people && data.extra.people["Пузикова Ева"]) || 0, "точек ДО"],
+    ["Большие звонки", "Большанина Людмила", callValue(data, "Большанина Людмила", "calls"), "звонков"],
+    ["Записался на расстрел", "Романов Владислав"],
+    ["Удачный побег", "Лыкова Татьяна"],
+    ["\"Shine bright like a diamond\"", "Брилиантов Антон"],
+    ["Звонкий голос офиса", "Коноверова Алиса", callValue(data, "Коноверова Алиса", "calls"), "звонков"],
+    ["За лучшую сервисная поляна", "Федорцова Карина", (data.service.people && data.service.people["Федорцова Карина"]) || 0, "сервисных заявок"],
+    ["Из одного детского сада в другой", "Плюснина Дарья"],
+    ["Истинный удаленщик", "Шульняев Артур"],
+    ["Зумерский подход к взрослым задачам", "Быкова Анастасия", callValue(data, "Быкова Анастасия", "tasks"), "задач"],
+    ["Королева ремонта", "Заворотных Мария"],
+    ["Муж на час в номинации ШБ", "Оруджев Никита", (data.shelf.people && data.shelf.people["Оруджев Никита"]) || 0, "шелфбаннеров"],
+    ["Зацепилась за ЯНАО", "Крючкова Полина"],
+    ["Пришла в дурдом", "Колосок Анастасия"]
+  ];
   return [
     {
       tone: "gold",
       kicker: "Номинации",
-      title: "Именные огоньки",
+      title: "Именные номинации",
       story: true,
       hero: null,
-      lead: "Дальше — люди и их собственная работа. Скажем спасибо за закрытый год."
+      lead: "У каждого своя номинация. Дальше — имена и их год."
     },
-    awardSlide("gold", "Самый большой урожай точек", leaders(pointTotals, (value) => value || 0), points, "Спасибо за этот урожай."),
-    awardSlide("berry", "Сервисный огонёк года", leaders(data.service.people, (value) => value || 0), requests, "Спасибо, что доводили выезды до решения."),
-    {
-      tone: "pine",
-      award: true,
-      kicker: "Номинация",
-      title: "Самый продуктивный месяц",
-      hero: bestMonthValue,
-      feature: true,
-      featureTitle: monthNames.join(" и "),
-      featureLabel: "закрытых точек"
-    },
-    awardSlide("ice", "Самый звонкий голос года", leaders(data.calls.people, (item) => (item && item.calls) || 0), callsWord, "Спасибо, что держали связь."),
-    awardSlide("gold", "Огни Магнита", leaders(data.magnet.people, (value) => value || 0), points, "Спасибо за эти открытия."),
-    awardSlide("pine", "Аптечная гирлянда", leaders(data.apteka.people, (value) => value || 0), pharmacies, "Спасибо за эту работу."),
-    awardSlide("berry", "Тёплые точки Фасоли", leaders(data.fasol.people, (value) => value || 0), points, "Спасибо за этот результат."),
-    awardSlide("ice", "Фасадный блеск", leaders(data.facade.people, (value) => value || 0), points, "Спасибо, фасады засияли."),
-    awardSlide("gold", "Полки в огоньках", leaders(data.shelf.people, (value) => value || 0), points, "Спасибо за собранный зал."),
-    awardSlide("pine", "Касса, которая зажглась", leaders(data.extra.people, (value) => value || 0), points, "Спасибо за закрытые кассовые точки."),
-    awardSlide("berry", "Гипермаркеты Ленты", leaders(data.lentaGmPeople || {}, (value) => value || 0), points, "Спасибо за эти большие открытия."),
-    awardSlide("ice", "Исходящий праздничный звонок", leaders(data.calls.people, (item) => (item && item.outgoing) || 0), callsWord, "Спасибо, что сами выходили на связь."),
-    awardSlide("gold", "Задачи, доведённые до конца", leaders(data.calls.people, (item) => (item && item.tasks) || 0), tasksWord, "Спасибо за доведённые дела."),
-    ...personalSlides
-  ].filter(Boolean);
+    ...awards.map(([title, name, value, label], i) => namedAward(tones[i % tones.length], title, name, value, label))
+  ];
 }
 
 function teamNames() {
@@ -1112,12 +1093,12 @@ function render() {
   document.body.classList.toggle("is-opening", !!slide.opening);
   document.body.classList.toggle("is-festive", festive);
   stage.innerHTML = `
-    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${slide.feature ? " is-feature" : ""}${slide.story ? " is-story" : ""}${slide.year ? " is-year" : ""}${slide.people && slide.people.length && !slide.award ? " has-rank" : ""}${slide.personal ? " has-personal" : ""}${slide.team ? " has-team" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}${slide.finale ? " is-finale" : ""}" data-card="${slide.title}">
+    <article class="card enter-${motion}${slide.award ? " is-award" : ""}${slide.award && slide.hero == null ? " is-name-award" : ""}${slide.feature ? " is-feature" : ""}${slide.story ? " is-story" : ""}${slide.year ? " is-year" : ""}${slide.people && slide.people.length && !slide.award ? " has-rank" : ""}${slide.personal ? " has-personal" : ""}${slide.team ? " has-team" : ""}${slide.chart ? " is-chart" : ""}${slide.opening ? " is-opening" : ""}${slide.finale ? " is-finale" : ""}" data-card="${slide.title}">
       ${slide.opening || slide.finale ? `<div class="opening-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ""}
       <p class="kicker">${slide.kicker}</p>
       <h1>${slide.title}</h1>
       ${slide.feature ? `<div class="feature-board"><p class="feature-title">${slide.featureTitle}</p>${hero}<p class="feature-label">${slide.featureLabel}</p></div>` : ""}
-      ${slide.award && !slide.feature ? `<div class="award-board">${hero}${awardNames}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div>` : ""}
+      ${slide.award && !slide.feature ? `<div class="award-board">${hero}${slide.hero != null && slide.featureLabel ? `<p class="feature-label">${slide.featureLabel}</p>` : ""}${awardNames}${slide.note ? `<p class="note">${slide.note}</p>` : ""}</div>` : ""}
       ${slide.story && !slide.opening ? `<p class="lead">${slide.lead || ""}</p>` : ""}
       ${slide.opening && slide.lead ? `<p class="lead">${slide.lead}</p>` : ""}
       ${slide.year ? `<div class="nums">${nums}</div>` : ""}
