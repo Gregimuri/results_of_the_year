@@ -1092,7 +1092,8 @@ function rankingHtml(slide) {
       <span class="rank-value">${detail}</span>
     </div>`;
   }).join("");
-  return `<div class="rank">${rows}</div>`;
+  const density = people.length > 14 ? " is-dense" : people.length > 8 ? " is-mid" : " is-roomy";
+  return `<div class="rank${density}">${rows}</div>`;
 }
 
 function render() {
