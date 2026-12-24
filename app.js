@@ -246,16 +246,15 @@ function rankedPeople(people, format, valueOf) {
     .map((name) => [name, format(valueOf(people[name])), valueOf(people[name])]);
 }
 
-function projectPeople(people, format) {
-  return ROSTER_LIST
+function projectPeople(people, format, total) {
+  const cards = ROSTER_LIST
     .filter((name) => people && people[name])
     .sort((a, b) => people[b] - people[a] || a.localeCompare(b, "ru"))
     .map((name) => [name, format(people[name]), people[name]]);
-}
-
-function restCount(people, total) {
-  const shown = (people || []).reduce((sum, card) => sum + (card[2] || 0), 0);
-  return Math.max(0, (total || 0) - shown);
+  const shown = cards.reduce((sum, card) => sum + card[2], 0);
+  const other = Math.max(0, (total || 0) - shown);
+  if (other > 0) cards.push(["Другие менеджеры", format(other), other]);
+  return cards;
 }
 
 function sumPeople(maps) {
@@ -435,7 +434,6 @@ function teamNames() {
 }
 
 function projectSlide(tone, title, total, people, format, extra) {
-  const ranked = projectPeople(people, format);
   return {
     tone,
     kicker: "Точки",
@@ -443,9 +441,7 @@ function projectSlide(tone, title, total, people, format, extra) {
     hero: total,
     tags: extra && extra.tags,
     rankPeople: true,
-    people: ranked,
-    rest: restCount(ranked, total),
-    restLabel: extra && extra.restLabel
+    people: projectPeople(people, format, total)
   };
 }
 
@@ -1086,20 +1082,17 @@ function animateCounts(root) {
 function rankingHtml(slide) {
   const people = slide.people || [];
   const max = people.reduce((best, item) => Math.max(best, Number(item[2]) || 0), 0);
-  const cols = people.length > 12 ? " is-three" : people.length > 8 ? " is-two" : "";
   const rows = people.map(([name, detail, value], i) => {
+    const other = name === "Другие менеджеры";
     const width = max ? Math.max(8, Math.round(((Number(value) || 0) / max) * 100)) : 0;
-    return `<div class="rank-row${i < 3 ? " is-top" : ""}" style="animation-delay:${0.04 * i}s">
-      <span class="rank-place">${i + 1}</span>
-      <div class="rank-main">
-        <b>${name}</b>
-        <span class="rank-track"><span class="rank-bar" style="width:${width}%"></span></span>
-      </div>
+    return `<div class="rank-row${i < 3 && !other ? " is-top" : ""}${other ? " is-other" : ""}" style="animation-delay:${0.04 * i}s">
+      <span class="rank-place">${other ? "" : i + 1}</span>
+      <b>${name}</b>
+      <span class="rank-track"><span class="rank-bar" style="width:${width}%"></span></span>
       <span class="rank-value">${detail}</span>
     </div>`;
   }).join("");
-  const rest = slide.rest > 0 && slide.restLabel ? `<p class="note">Ещё ${slide.restLabel(slide.rest)} у других менеджеров</p>` : "";
-  return `<div class="rank${cols}">${rows}</div>${rest}`;
+  return `<div class="rank">${rows}</div>`;
 }
 
 function render() {

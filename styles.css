@@ -250,7 +250,7 @@ body.is-opening .stage { padding-top: 12px; }
   min-height: 0;
   display: flex;
   overflow: hidden;
-  padding: 10px 28px 8px;
+  padding: 8px 28px 6px;
   outline: none;
 }
 
@@ -279,11 +279,65 @@ body.is-opening .stage { padding-top: 12px; }
 .card.is-opening,
 .card.is-finale,
 .card.is-story,
-.card.is-award,
-.card.is-feature,
 .card.is-year,
 .card.has-team {
   justify-content: center;
+}
+
+.card.is-award,
+.card.is-feature {
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding-top: 42px;
+  border-color: rgba(240, 195, 106, .42);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(240, 195, 106, .14), transparent 34%),
+    #122033;
+}
+
+.card.is-award::before,
+.card.is-feature::before,
+.card.is-award::after,
+.card.is-feature::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 20px;
+}
+
+.card.is-award::before,
+.card.is-feature::before {
+  inset: 12px;
+  border: 1px solid rgba(240, 195, 106, .34);
+}
+
+.card.is-award::after,
+.card.is-feature::after {
+  inset: 18px;
+  border: 1px solid rgba(240, 195, 106, .12);
+}
+
+.card.is-award .kicker,
+.card.is-feature .kicker,
+.card.is-award h1,
+.card.is-feature h1 {
+  width: 100%;
+  text-align: center;
+}
+
+.card.is-award h1,
+.card.is-feature h1 {
+  max-width: 18ch;
+  margin: 0 auto;
+}
+
+.card.is-award .award-board,
+.card.is-feature .feature-board {
+  width: min(720px, 100%);
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(240, 195, 106, .22);
 }
 
 .card.is-opening,
@@ -449,11 +503,16 @@ h1 {
 }
 
 .card.has-rank {
-  gap: 10px;
+  gap: 6px;
+  padding: 16px 28px 12px;
+}
+
+.card.has-rank h1 {
+  font-size: clamp(26px, 3vw, 38px);
 }
 
 .card.has-rank .hero-number {
-  font-size: clamp(40px, 5vw, 64px);
+  font-size: clamp(34px, 4.2vw, 52px);
 }
 
 .card.has-rank .rank,
@@ -464,30 +523,28 @@ h1 {
 }
 
 .rank {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-height: 0;
   overflow: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
   align-content: start;
 }
 
-.rank.is-two { grid-template-columns: 1fr 1fr; }
-.rank.is-three { grid-template-columns: 1fr 1fr 1fr; }
-
 .rank-row {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: 28px minmax(140px, 220px) minmax(80px, 1fr) auto;
+  gap: 12px;
   align-items: center;
-  padding: 7px 10px;
-  border-radius: 12px;
+  padding: 2px 10px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, .035);
   animation: rise .45s ease both;
 }
 
 .rank-row.is-top { background: rgba(240, 195, 106, .1); }
+.rank-row.is-other { opacity: .82; }
 
 .rank-place {
   color: var(--gold);
@@ -495,21 +552,14 @@ h1 {
   font-size: 14px;
 }
 
-.rank-main {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rank-main b {
-  font-size: 15px;
-  line-height: 1.2;
+.rank-row b {
+  font-size: 14px;
+  line-height: 1.1;
 }
 
 .rank-track {
   display: block;
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, .08);
   overflow: hidden;
@@ -525,7 +575,7 @@ h1 {
 .rank-value {
   color: var(--gold);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -679,11 +729,11 @@ h1 {
 }
 
 @media (max-width: 900px) {
-  .rank.is-two,
-  .rank.is-three,
   .personal,
   .nums { grid-template-columns: 1fr; }
   .num { min-height: 0; }
+  .rank-row { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .rank-track { grid-column: 2 / -1; }
 }
 
 @media (max-width: 720px) {
@@ -696,9 +746,10 @@ h1 {
   h1, .card.is-opening h1, .card.is-finale h1 { font-size: clamp(26px, 8vw, 36px); }
   .hero-number, .card.is-award .hero-number, .card.is-feature .hero-number { font-size: 48px; }
   .rank-row { grid-template-columns: 22px minmax(0, 1fr); }
-  .rank-value { grid-column: 2; }
+  .rank-value, .rank-track { grid-column: 2; }
   .rank, .card { scrollbar-width: thin; }
   .rank::-webkit-scrollbar, .card::-webkit-scrollbar { display: block; width: 4px; }
+  .card.is-award, .card.is-feature { padding-top: 28px; }
   .welcome { padding: 18px 14px; }
   .welcome-card { min-height: 0; padding: 36px 18px 32px; border-radius: 28px; }
   .welcome h1 { font-size: clamp(32px, 10vw, 44px); }
